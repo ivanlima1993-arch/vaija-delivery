@@ -852,6 +852,7 @@ export type Database = {
           cpf_cnpj: string | null
           driver_address: string | null
           driver_birth_date: string | null
+          driver_id_back_photo_url: string | null
           driver_id_photo_url: string | null
           driver_registration_submitted_at: string | null
           driver_rejection_reason: string | null
@@ -872,6 +873,7 @@ export type Database = {
           cpf_cnpj?: string | null
           driver_address?: string | null
           driver_birth_date?: string | null
+          driver_id_back_photo_url?: string | null
           driver_id_photo_url?: string | null
           driver_registration_submitted_at?: string | null
           driver_rejection_reason?: string | null
@@ -892,6 +894,7 @@ export type Database = {
           cpf_cnpj?: string | null
           driver_address?: string | null
           driver_birth_date?: string | null
+          driver_id_back_photo_url?: string | null
           driver_id_photo_url?: string | null
           driver_registration_submitted_at?: string | null
           driver_rejection_reason?: string | null

@@ -606,10 +606,10 @@ const AdminUsers = () => {
                     )}
                     {selectedUser.driver_id_photo_url && (
                       <div className="col-span-1 flex flex-col items-center gap-2">
-                        <Label className="text-xs text-muted-foreground uppercase self-start">Foto do RG</Label>
+                        <Label className="text-xs text-muted-foreground uppercase self-start">Frente do RG</Label>
                         <img
                           src={selectedUser.driver_id_photo_url}
-                          alt="ID Document"
+                          alt="Frente do RG"
                           className="w-32 h-32 rounded-lg object-cover border-2 border-blue-100 shadow-sm"
                         />
                         <Button
@@ -619,7 +619,26 @@ const AdminUsers = () => {
                           onClick={() => window.open(selectedUser.driver_id_photo_url, '_blank')}
                         >
                           <FileText className="w-3 h-3 mr-1" />
-                          Baixar RG
+                          Baixar frente
+                        </Button>
+                      </div>
+                    )}
+                    {selectedUser.driver_id_back_photo_url && (
+                      <div className="col-span-1 flex flex-col items-center gap-2">
+                        <Label className="text-xs text-muted-foreground uppercase self-start">Verso do RG</Label>
+                        <img
+                          src={selectedUser.driver_id_back_photo_url}
+                          alt="Verso do RG"
+                          className="w-32 h-32 rounded-lg object-cover border-2 border-blue-100 shadow-sm"
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => window.open(selectedUser.driver_id_back_photo_url!, "_blank")}
+                        >
+                          <FileText className="w-3 h-3 mr-1" />
+                          Baixar verso
                         </Button>
                       </div>
                     )}

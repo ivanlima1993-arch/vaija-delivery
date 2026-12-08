@@ -10,6 +10,28 @@ import { Bike, Mail, Lock, User, Phone, ArrowLeft, FileText, MapPin, Calendar, C
 
 type AuthMode = "login" | "register" | "forgot-password";
 
+const uploadDriverDocument = async (
+  userId: string,
+  file: File,
+  filePrefix: string,
+  documentLabel: string
+) => {
+  const fileExt = file.name.split(".").pop() || "jpg";
+  const fileName = `${userId}/${filePrefix}_${Math.random()}.${fileExt}`;
+  const { error } = await supabase.storage
+    .from("driver-documents")
+    .upload(fileName, file);
+
+  if (error) {
+    throw new Error(`Erro ao enviar ${documentLabel}: ${error.message}`);
+  }
+
+  const { data } = supabase.storage
+    .from("driver-documents")
+    .getPublicUrl(fileName);
+  return data.publicUrl;
+};
+
 const DriverAuth = () => {
   const navigate = useNavigate();
   const [mode, setMode] = useState<AuthMode>("login");
@@ -29,16 +51,24 @@ const DriverAuth = () => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [idPhoto, setIdPhoto] = useState<File | null>(null);
   const [idPhotoPreview, setIdPhotoPreview] = useState<string | null>(null);
+  const [idBackPhoto, setIdBackPhoto] = useState<File | null>(null);
+  const [idBackPhotoPreview, setIdBackPhotoPreview] = useState<string | null>(null);
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>, type: "face" | "id") => {
+  const handlePhotoChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    type: "face" | "id" | "idBack"
+  ) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       if (type === "face") {
         setFacePhoto(file);
         setPhotoPreview(URL.createObjectURL(file));
-      } else {
+      } else if (type === "id") {
         setIdPhoto(file);
         setIdPhotoPreview(URL.createObjectURL(file));
+      } else {
+        setIdBackPhoto(file);
+        setIdBackPhotoPreview(URL.createObjectURL(file));
       }
     }
   };
@@ -83,6 +113,12 @@ const DriverAuth = () => {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!facePhoto || !idPhoto || !idBackPhoto) {
+      toast.error("Envie a selfie e as fotos da frente e do verso do RG.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -106,43 +142,24 @@ const DriverAuth = () => {
           role: "driver",
         });
 
-        let facePhotoUrl = "";
-        if (facePhoto) {
-          const fileExt = facePhoto.name.split(".").pop();
-          const fileName = `${data.user.id}/face_${Math.random()}.${fileExt}`;
-          const { error: uploadError } = await supabase.storage
-            .from("driver-documents")
-            .upload(fileName, facePhoto);
-
-          if (uploadError) {
-            console.error("Face photo upload error:", uploadError);
-            toast.error("Erro ao enviar foto do rosto: " + uploadError.message);
-          } else {
-            const { data: publicUrl } = supabase.storage
-              .from("driver-documents")
-              .getPublicUrl(fileName);
-            facePhotoUrl = publicUrl.publicUrl;
-          }
-        }
-
-        let idPhotoUrl = "";
-        if (idPhoto) {
-          const fileExt = idPhoto.name.split(".").pop();
-          const fileName = `${data.user.id}/id_${Math.random()}.${fileExt}`;
-          const { error: uploadError } = await supabase.storage
-            .from("driver-documents")
-            .upload(fileName, idPhoto);
-
-          if (uploadError) {
-            console.error("ID photo upload error:", uploadError);
-            toast.error("Erro ao enviar foto do RG: " + uploadError.message);
-          } else {
-            const { data: publicUrl } = supabase.storage
-              .from("driver-documents")
-              .getPublicUrl(fileName);
-            idPhotoUrl = publicUrl.publicUrl;
-          }
-        }
+        const facePhotoUrl = await uploadDriverDocument(
+          data.user.id,
+          facePhoto,
+          "face",
+          "a foto do rosto"
+        );
+        const idPhotoUrl = await uploadDriverDocument(
+          data.user.id,
+          idPhoto,
+          "id",
+          "a frente do RG"
+        );
+        const idBackPhotoUrl = await uploadDriverDocument(
+          data.user.id,
+          idBackPhoto,
+          "id_back",
+          "o verso do RG"
+        );
 
         // Update profile with all info
         const { error: updateError } = await supabase
@@ -155,6 +172,7 @@ const DriverAuth = () => {
             driver_address: formData.address,
             face_photo_url: facePhotoUrl,
             driver_id_photo_url: idPhotoUrl,
+            driver_id_back_photo_url: idBackPhotoUrl,
             is_driver_approved: false,
             driver_registration_submitted_at: new Date().toISOString()
           })
@@ -168,6 +186,8 @@ const DriverAuth = () => {
         toast.success("Cadastro realizado! Sua conta está em análise para aprovação.");
         navigate("/entregador");
       }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro ao realizar cadastro");
     } finally {
       setLoading(false);
     }
@@ -366,7 +386,6 @@ const DriverAuth = () => {
                         capture="user"
                         onChange={(e) => handlePhotoChange(e, "face")}
                         className="hidden"
-                        required
                       />
                     </div>
                   </div>
@@ -415,7 +434,54 @@ const DriverAuth = () => {
                         accept="image/*"
                         onChange={(e) => handlePhotoChange(e, "id")}
                         className="hidden"
-                        required
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="flex items-center gap-2 mb-2 text-slate-900 dark:text-slate-100">
+                      <Camera className="w-4 h-4 text-emerald-500" />
+                      Foto do RG (Verso)
+                    </Label>
+                    <div className="flex flex-col items-center gap-4 p-4 border-2 border-dashed border-emerald-200 rounded-xl bg-emerald-50/30">
+                      {idBackPhotoPreview ? (
+                        <div className="relative w-full aspect-video">
+                          <img
+                            src={idBackPhotoPreview}
+                            alt="Verso do RG"
+                            className="w-full h-full object-cover rounded-lg border-2 border-emerald-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIdBackPhoto(null);
+                              setIdBackPhotoPreview(null);
+                            }}
+                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow-lg"
+                          >
+                            <ArrowLeft className="w-4 h-4 rotate-45" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="text-center">
+                          <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
+                            Tire uma foto nítida do verso do seu RG
+                          </p>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => document.getElementById("id-back-photo-upload")?.click()}
+                            className="border-emerald-500 text-emerald-600 hover:bg-emerald-50"
+                          >
+                            Selecionar verso do RG
+                          </Button>
+                        </div>
+                      )}
+                      <input
+                        id="id-back-photo-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handlePhotoChange(e, "idBack")}
+                        className="hidden"
                       />
                     </div>
                   </div>

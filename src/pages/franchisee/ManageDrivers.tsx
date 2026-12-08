@@ -32,6 +32,7 @@ interface DriverProfile {
     avatar_url: string | null;
     driver_address: string | null;
     driver_birth_date: string | null;
+    driver_id_back_photo_url: string | null;
     driver_id_photo_url: string | null;
     driver_registration_submitted_at: string | null;
     driver_rejection_reason: string | null;
@@ -524,11 +525,11 @@ const ManageFranchiseeDrivers = () => {
                                 )}
                                 {selectedDriver?.driver_id_photo_url && (
                                     <div className="flex flex-col items-center gap-2 p-3 bg-muted/30 rounded-2xl border">
-                                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground self-start">Documento de Identificação (RG/CNH)</Label>
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground self-start">Frente do RG</Label>
                                         <img 
                                             src={selectedDriver.driver_id_photo_url} 
                                             className="w-full h-40 object-cover rounded-xl border shadow-sm"
-                                            alt="Documento"
+                                            alt="Frente do RG"
                                         />
                                         <Button 
                                             variant="outline" 
@@ -537,6 +538,24 @@ const ManageFranchiseeDrivers = () => {
                                             onClick={() => window.open(selectedDriver.driver_id_photo_url!, "_blank")}
                                         >
                                             <ExternalLink className="w-3.5 h-3.5 mr-1" /> Ampliar Doc
+                                        </Button>
+                                    </div>
+                                )}
+                                {selectedDriver?.driver_id_back_photo_url && (
+                                    <div className="flex flex-col items-center gap-2 p-3 bg-muted/30 rounded-2xl border">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground self-start">Verso do RG</Label>
+                                        <img
+                                            src={selectedDriver.driver_id_back_photo_url}
+                                            className="w-full h-40 object-cover rounded-xl border shadow-sm"
+                                            alt="Verso do RG"
+                                        />
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="w-full mt-1"
+                                            onClick={() => window.open(selectedDriver.driver_id_back_photo_url!, "_blank")}
+                                        >
+                                            <ExternalLink className="w-3.5 h-3.5 mr-1" /> Ampliar Verso
                                         </Button>
                                     </div>
                                 )}
