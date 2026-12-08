@@ -90,10 +90,12 @@ const DriverAuth = () => {
       if (error) throw error;
 
       // Check if user has driver role
-      const { data: roles } = await supabase
+      const { data: roles, error: rolesError } = await supabase
         .from("user_roles")
         .select("role")
         .eq("user_id", data.user.id);
+
+      if (rolesError) throw rolesError;
 
       if (!roles?.some((r) => r.role === "driver")) {
         await supabase.auth.signOut();
@@ -129,6 +131,7 @@ const DriverAuth = () => {
           emailRedirectTo: window.location.origin,
           data: {
             full_name: formData.fullName,
+            role: "driver",
           },
         },
       });
@@ -136,12 +139,6 @@ const DriverAuth = () => {
       if (error) throw error;
 
       if (data.user) {
-        // Add driver role
-        await supabase.from("user_roles").insert({
-          user_id: data.user.id,
-          role: "driver",
-        });
-
         const facePhotoUrl = await uploadDriverDocument(
           data.user.id,
           facePhoto,
@@ -183,7 +180,9 @@ const DriverAuth = () => {
           throw new Error("Erro ao salvar dados do perfil: " + updateError.message);
         }
 
-        toast.success("Cadastro realizado! Sua conta está em análise para aprovação.");
+        toast.success("Cadastro realizado! Sua conta está em análise para aprovação.", {
+          duration: 8000,
+        });
         navigate("/entregador");
       }
     } catch (error) {
