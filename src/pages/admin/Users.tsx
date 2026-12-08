@@ -134,8 +134,19 @@ const AdminUsers = () => {
         body: { targetUserId: userToDelete.user_id },
       });
 
-      if (error || data?.error) {
-        throw new Error(error?.message || data?.error || "Erro ao excluir usuário");
+      if (error) {
+        const response = error.context;
+        const errorBody =
+          response instanceof Response
+            ? await response.clone().json().catch(() => null)
+            : null;
+        throw new Error(
+          errorBody?.error || errorBody?.message || error.message || "Erro ao excluir usuário"
+        );
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
       }
 
       setUsers((prev) => prev.filter((u) => u.user_id !== userToDelete.user_id));
