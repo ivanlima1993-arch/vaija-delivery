@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Mail, Lock, User, Phone, Store, ArrowLeft, Clock } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { signInWithIdentifier } from "@/lib/authLogin";
 
 type AuthMode = "login" | "register" | "register-establishment" | "forgot-password" | "update-password";
 
@@ -27,6 +28,8 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [pendingApproval, setPendingApproval] = useState(false);
   const [createdAt, setCreatedAt] = useState<string | null>(null);
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
+  const [loginIdentifier, setLoginIdentifier] = useState("");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -44,8 +47,9 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: formData.email,
+      const { data, error } = await signInWithIdentifier({
+        type: loginMethod,
+        value: loginIdentifier,
         password: formData.password,
       });
 
@@ -339,18 +343,48 @@ const Auth = () => {
                   </>
                 )}
 
+                {mode === "login" && (
+                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
+                    <button
+                      type="button"
+                      onClick={() => setLoginMethod("email")}
+                      className={`h-9 rounded-lg text-sm font-medium transition-colors ${
+                        loginMethod === "email" ? "bg-background shadow text-foreground" : "text-muted-foreground"
+                      }`}
+                    >
+                      E-mail
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLoginMethod("phone")}
+                      className={`h-9 rounded-lg text-sm font-medium transition-colors ${
+                        loginMethod === "phone" ? "bg-background shadow text-foreground" : "text-muted-foreground"
+                      }`}
+                    >
+                      Telefone
+                    </button>
+                  </div>
+                )}
+
                 <div>
-                  <Label htmlFor="email" className="flex items-center gap-2 mb-2">
-                    <Mail className="w-4 h-4 text-primary" />
-                    E-mail
+                  <Label htmlFor={mode === "login" ? "loginIdentifier" : "email"} className="flex items-center gap-2 mb-2">
+                    {mode === "login" && loginMethod === "phone" ? (
+                      <><Phone className="w-4 h-4 text-primary" />Telefone</>
+                    ) : (
+                      <><Mail className="w-4 h-4 text-primary" />E-mail</>
+                    )}
                   </Label>
                   <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="seu@email.com"
-                    value={formData.email}
-                    onChange={handleChange}
+                    id={mode === "login" ? "loginIdentifier" : "email"}
+                    name={mode === "login" ? "loginIdentifier" : "email"}
+                    type={mode === "login" && loginMethod === "phone" ? "tel" : "email"}
+                    placeholder={mode === "login" && loginMethod === "phone" ? "(00) 00000-0000" : "seu@email.com"}
+                    value={mode === "login" && loginMethod === "phone" ? loginIdentifier : mode === "login" ? loginIdentifier : formData.email}
+                    onChange={mode === "login" && loginMethod === "email"
+                      ? (e) => setLoginIdentifier(e.target.value)
+                      : mode === "login"
+                        ? (e) => setLoginIdentifier(e.target.value)
+                        : handleChange}
                     required
                     className="h-12"
                   />

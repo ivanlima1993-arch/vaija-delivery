@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import { Store, Mail, Lock, User, Phone, ArrowLeft, FileText, MapPin, Search, ScrollText, ShieldCheck } from "lucide-react";
 import { ESTABLISHMENT_CATEGORIES } from "@/constants/categories";
+import { signInWithIdentifier } from "@/lib/authLogin";
 
 type AuthMode = "login" | "register" | "forgot-password";
 
@@ -41,6 +42,8 @@ const EstablishmentAuth = () => {
     state: "",
   });
   const [loadingCep, setLoadingCep] = useState(false);
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
+  const [loginIdentifier, setLoginIdentifier] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -80,8 +83,9 @@ const EstablishmentAuth = () => {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: formData.email,
+      const { data, error } = await signInWithIdentifier({
+        type: loginMethod,
+        value: loginIdentifier,
         password: formData.password,
       });
 
@@ -453,18 +457,32 @@ const EstablishmentAuth = () => {
                 </>
               )}
 
+              {mode === "login" && (
+                <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
+                  <button type="button" onClick={() => setLoginMethod("email")} className={`h-9 rounded-lg text-sm font-medium ${loginMethod === "email" ? "bg-background shadow text-foreground" : "text-muted-foreground"}`}>
+                    E-mail
+                  </button>
+                  <button type="button" onClick={() => setLoginMethod("phone")} className={`h-9 rounded-lg text-sm font-medium ${loginMethod === "phone" ? "bg-background shadow text-foreground" : "text-muted-foreground"}`}>
+                    Telefone
+                  </button>
+                </div>
+              )}
+
               <div>
-                <Label htmlFor="email" className="flex items-center gap-2 mb-2">
-                  <Mail className="w-4 h-4 text-orange-500" />
-                  E-mail
+                <Label htmlFor={mode === "login" ? "loginIdentifier" : "email"} className="flex items-center gap-2 mb-2">
+                  {mode === "login" && loginMethod === "phone" ? (
+                    <><Phone className="w-4 h-4 text-orange-500" />Telefone</>
+                  ) : (
+                    <><Mail className="w-4 h-4 text-orange-500" />E-mail</>
+                  )}
                 </Label>
                 <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="seu@email.com"
-                  value={formData.email}
-                  onChange={handleChange}
+                  id={mode === "login" ? "loginIdentifier" : "email"}
+                  name={mode === "login" ? "loginIdentifier" : "email"}
+                  type={mode === "login" && loginMethod === "phone" ? "tel" : "email"}
+                  placeholder={mode === "login" && loginMethod === "phone" ? "(00) 00000-0000" : "seu@email.com"}
+                  value={mode === "login" ? loginIdentifier : formData.email}
+                  onChange={mode === "login" ? (e) => setLoginIdentifier(e.target.value) : handleChange}
                   required
                   className="h-12 focus-visible:ring-orange-500"
                 />
