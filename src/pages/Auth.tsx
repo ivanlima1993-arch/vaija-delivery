@@ -324,23 +324,26 @@ const Auth = () => {
                         className="h-12"
                       />
                     </div>
-                    <div>
-                      <Label htmlFor="phone" className="flex items-center gap-2 mb-2">
-                        <Phone className="w-4 h-4 text-primary" />
-                        Telefone/WhatsApp
-                      </Label>
-                      <Input
-                        id="phone"
-                        name="phone"
-                        type="tel"
-                        placeholder="(00) 00000-0000"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        required
-                        className="h-12"
-                      />
-                    </div>
                   </>
+                )}
+
+                {(mode === "register" || mode === "register-establishment") && (
+                  <div>
+                    <Label htmlFor="phone" className="flex items-center gap-2 mb-2">
+                      <Phone className="w-4 h-4 text-primary" />
+                      Telefone/WhatsApp
+                    </Label>
+                    <Input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      placeholder="(00) 00000-0000"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      required
+                      className="h-12"
+                    />
+                  </div>
                 )}
 
                 {mode === "login" && (
