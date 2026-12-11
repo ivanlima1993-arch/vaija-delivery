@@ -64,6 +64,7 @@ import RealtorTerms from "./pages/RealtorTerms";
 import { GlobalOrderNotifications } from "./components/GlobalOrderNotifications";
 import { GlobalChatNotifications } from "./components/GlobalChatNotifications";
 import { ConditionalSupportButton } from "./components/ConditionalSupportButton";
+import { SiteConfigProvider } from "@/contexts/SiteConfigContext";
 
 import Restaurant from "./pages/Restaurant";
 import Cart from "./pages/Cart";
@@ -118,9 +119,10 @@ const App = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AddressProvider>
-        <CartProvider>
-          <TooltipProvider>
+      <SiteConfigProvider>
+        <AddressProvider>
+          <CartProvider>
+            <TooltipProvider>
             {showSplash && !sessionStorage.getItem("splashShown") && (
               <SplashScreen onComplete={handleSplashComplete} duration={3000} />
             )}
@@ -208,9 +210,10 @@ const App = () => {
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </HashRouter>
-          </TooltipProvider>
-        </CartProvider>
-      </AddressProvider>
+            </TooltipProvider>
+          </CartProvider>
+        </AddressProvider>
+      </SiteConfigProvider>
     </QueryClientProvider>
   );
 };

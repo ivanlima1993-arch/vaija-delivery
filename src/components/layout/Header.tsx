@@ -9,6 +9,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import logo from "@/assets/logo.png";
+import { useSiteConfig } from "@/contexts/siteConfig";
+import AnnouncementBell from "@/components/layout/AnnouncementBell";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +32,20 @@ const Header = () => {
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { ticker_messages: tickerMessages } = useSiteConfig();
+  const [tickerIndex, setTickerIndex] = useState(0);
+
+  useEffect(() => {
+    if (tickerMessages.length < 2) {
+      setTickerIndex(0);
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setTickerIndex(index => (index + 1) % tickerMessages.length);
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [tickerMessages]);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -82,14 +98,32 @@ const Header = () => {
       <div className="container">
         <div className="flex items-center justify-between h-18 md:h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center group">
-            <motion.img
-              whileHover={{ scale: 1.05 }}
-              src={logo}
-              alt="Vai Já Delivery"
-              className="h-12 md:h-16 w-auto object-contain transition-transform"
-            />
-          </Link>
+          <div className="flex min-w-0 flex-1 items-center">
+            <Link to="/" className="flex shrink-0 items-center group">
+              <motion.img
+                whileHover={{ scale: 1.05 }}
+                src={logo}
+                alt="Vai Já Delivery"
+                className="h-12 md:h-16 w-auto object-contain transition-transform"
+              />
+            </Link>
+            {tickerMessages.length > 0 && (
+              <div className="ml-2 min-w-0 max-w-[130px] overflow-hidden border-l border-border pl-2 sm:ml-3 sm:max-w-[190px] sm:pl-3 md:max-w-[220px]" aria-live="polite">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={`${tickerIndex}-${tickerMessages[tickerIndex]}`}
+                    initial={{ opacity: 0, x: -14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 14 }}
+                    transition={{ duration: 0.35 }}
+                    className="block truncate text-[10px] font-semibold leading-tight sm:text-xs"
+                  >
+                    {tickerMessages[tickerIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+            )}
+          </div>
 
           {/* Location Picker */}
           <div className="hidden md:flex flex-1 max-w-[240px] px-6">
@@ -118,6 +152,7 @@ const Header = () => {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            <AnnouncementBell />
             <Link to="/cart" className="relative">
               <Button variant="ghost" size="icon" className="relative">
                 <ShoppingBag className="w-5 h-5" />

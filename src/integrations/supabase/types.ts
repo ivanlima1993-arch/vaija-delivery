@@ -1266,6 +1266,57 @@ export type Database = {
         }
         Relationships: []
       }
+      announcements: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          message: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          message: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          message?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      public_site_config: {
+        Row: {
+          background_color: string
+          border_color: string
+          id: number
+          ticker_messages: string[]
+          updated_at: string
+        }
+        Insert: {
+          background_color?: string
+          border_color?: string
+          id?: number
+          ticker_messages?: string[]
+          updated_at?: string
+        }
+        Update: {
+          background_color?: string
+          border_color?: string
+          id?: number
+          ticker_messages?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       real_estate_images: {
         Row: {
           created_at: string

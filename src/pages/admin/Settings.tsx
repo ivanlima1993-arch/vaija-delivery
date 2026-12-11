@@ -16,7 +16,13 @@ import {
   Bell,
   Shield,
   Save,
+  Palette,
+  Megaphone,
+  Trash2,
 } from "lucide-react";
+import type { Database } from "@/integrations/supabase/types";
+
+type Announcement = Database["public"]["Tables"]["announcements"]["Row"];
 
 const AdminSettings = () => {
   const navigate = useNavigate();
@@ -24,6 +30,15 @@ const AdminSettings = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pendingEstablishments, setPendingEstablishments] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [appearance, setAppearance] = useState({
+    background_color: "#ff6600",
+    border_color: "#e6e6e6",
+    ticker_text: "Bem-vindo ao Vai Já!\nNovidades e ofertas todos os dias",
+  });
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [announcementTitle, setAnnouncementTitle] = useState("");
+  const [announcementMessage, setAnnouncementMessage] = useState("");
+  const [publishingAnnouncement, setPublishingAnnouncement] = useState(false);
 
   // Settings state
   const [settings, setSettings] = useState({
@@ -60,6 +75,7 @@ const AdminSettings = () => {
     if (user && isAdmin) {
       fetchSettings();
       fetchPendingEstablishments();
+      fetchAnnouncements();
     }
   }, [user, authLoading, isAdmin, navigate]);
 
@@ -104,9 +120,41 @@ const AdminSettings = () => {
           }));
         }
       }
+
+      const { data: appearanceData, error: appearanceError } = await supabase
+        .from("public_site_config")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+
+      if (appearanceError) throw appearanceError;
+      if (appearanceData) {
+        setAppearance({
+          background_color: appearanceData.background_color,
+          border_color: appearanceData.border_color,
+          ticker_text: appearanceData.ticker_messages.join("\n"),
+        });
+      }
     } catch (error) {
       console.error("Error loading settings:", error);
+      toast.error("Não foi possível carregar todas as configurações. Verifique a migração do painel.");
     }
+  };
+
+  const fetchAnnouncements = async () => {
+    const { data, error } = await supabase
+      .from("announcements")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (error) {
+      console.error("Error loading announcements:", error);
+      toast.error("Não foi possível carregar os avisos.");
+      return;
+    }
+
+    setAnnouncements(data ?? []);
   };
 
   const fetchPendingEstablishments = async () => {
@@ -138,9 +186,24 @@ const AdminSettings = () => {
           updated_at: new Date().toISOString()
         }, { onConflict: "key" });
 
-      if (genError || supError) {
-        throw genError || supError;
-      }
+      if (genError) throw genError;
+      if (supError) throw supError;
+
+      const { error: appearanceError } = await supabase
+        .from("public_site_config")
+        .upsert({
+          id: 1,
+          background_color: appearance.background_color,
+          border_color: appearance.border_color,
+          ticker_messages: appearance.ticker_text
+            .split(/\r?\n/)
+            .map(message => message.trim())
+            .filter(Boolean)
+            .slice(0, 8),
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "id" });
+
+      if (appearanceError) throw appearanceError;
 
       toast.success("Configurações salvas com sucesso!");
     } catch (error) {
@@ -149,6 +212,42 @@ const AdminSettings = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const publishAnnouncement = async () => {
+    const title = announcementTitle.trim();
+    const message = announcementMessage.trim();
+    if (!title || !message) {
+      toast.error("Informe o título e o conteúdo do aviso.");
+      return;
+    }
+
+    setPublishingAnnouncement(true);
+    try {
+      const { error } = await supabase.from("announcements").insert({ title, message });
+      if (error) throw error;
+      setAnnouncementTitle("");
+      setAnnouncementMessage("");
+      toast.success("Aviso publicado para todos!");
+      await fetchAnnouncements();
+    } catch (error) {
+      console.error("Error publishing announcement:", error);
+      toast.error("Não foi possível publicar o aviso.");
+    } finally {
+      setPublishingAnnouncement(false);
+    }
+  };
+
+  const deleteAnnouncement = async (id: string) => {
+    if (!confirm("Excluir este aviso para todos?")) return;
+    const { error } = await supabase.from("announcements").delete().eq("id", id);
+    if (error) {
+      console.error("Error deleting announcement:", error);
+      toast.error("Não foi possível excluir o aviso.");
+      return;
+    }
+    setAnnouncements(current => current.filter(item => item.id !== id));
+    toast.success("Aviso removido.");
   };
 
   if (authLoading) {
@@ -192,6 +291,125 @@ const AdminSettings = () => {
         </header>
 
         <div className="p-4 lg:p-6 space-y-6 max-w-4xl">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Palette className="w-5 h-5" />
+                Aparência e texto do cabeçalho
+              </CardTitle>
+              <CardDescription>
+                Personalize as cores públicas e as frases que passam ao lado da logo.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="backgroundColor">Cor de fundo</Label>
+                  <div className="flex items-center gap-3">
+                    <Input
+                      id="backgroundColor"
+                      type="color"
+                      value={appearance.background_color}
+                      onChange={event => setAppearance(current => ({ ...current, background_color: event.target.value }))}
+                      className="h-11 w-16 cursor-pointer p-1"
+                    />
+                    <span className="text-sm text-muted-foreground">{appearance.background_color}</span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="borderColor">Cor das bordas</Label>
+                  <div className="flex items-center gap-3">
+                    <Input
+                      id="borderColor"
+                      type="color"
+                      value={appearance.border_color}
+                      onChange={event => setAppearance(current => ({ ...current, border_color: event.target.value }))}
+                      className="h-11 w-16 cursor-pointer p-1"
+                    />
+                    <span className="text-sm text-muted-foreground">{appearance.border_color}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="tickerText">Frases rotativas (uma por linha, até 8)</Label>
+                <textarea
+                  id="tickerText"
+                  value={appearance.ticker_text}
+                  onChange={event => setAppearance(current => ({ ...current, ticker_text: event.target.value }))}
+                  rows={4}
+                  maxLength={800}
+                  placeholder={"Bem-vindo ao Vai Já!\nNovidades e ofertas todos os dias"}
+                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Megaphone className="w-5 h-5" />
+                Avisos para todos
+              </CardTitle>
+              <CardDescription>
+                Ao publicar, o aviso aparece no sininho de todos os visitantes conectados.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="announcementTitle">Título do aviso</Label>
+                <Input
+                  id="announcementTitle"
+                  maxLength={100}
+                  value={announcementTitle}
+                  onChange={event => setAnnouncementTitle(event.target.value)}
+                  placeholder="Ex.: Novidade no Vai Já"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="announcementMessage">Mensagem</Label>
+                <textarea
+                  id="announcementMessage"
+                  maxLength={500}
+                  rows={3}
+                  value={announcementMessage}
+                  onChange={event => setAnnouncementMessage(event.target.value)}
+                  placeholder="Escreva a informação que deseja comunicar..."
+                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                />
+              </div>
+              <Button onClick={publishAnnouncement} disabled={publishingAnnouncement} className="gap-2">
+                <Megaphone className="h-4 w-4" />
+                {publishingAnnouncement ? "Publicando..." : "Publicar aviso"}
+              </Button>
+
+              {announcements.length > 0 && (
+                <div className="space-y-3 border-t pt-4">
+                  <h3 className="text-sm font-semibold">Avisos publicados</h3>
+                  {announcements.map(announcement => (
+                    <div key={announcement.id} className="flex items-start gap-3 rounded-lg border p-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium">{announcement.title}</p>
+                        <p className="whitespace-pre-wrap text-sm text-muted-foreground">{announcement.message}</p>
+                        <time className="mt-1 block text-xs text-muted-foreground">
+                          {new Date(announcement.created_at).toLocaleString("pt-BR")}
+                        </time>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Excluir aviso: ${announcement.title}`}
+                        onClick={() => deleteAnnouncement(announcement.id)}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Support Settings */}
           <Card>
             <CardHeader>
