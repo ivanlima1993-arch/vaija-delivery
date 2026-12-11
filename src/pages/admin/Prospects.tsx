@@ -158,8 +158,7 @@ export default function AdminProspects() {
       return;
     }
 
-    const isBusiness = prospect.type === 'business';
-    const message = `Olá ${prospect.name}! Somos do Vai Já Delivery. Vimos que você tem interesse em ser nosso parceiro como ${isBusiness ? 'estabelecimento' : 'profissional'}. Como podemos ajudar?`;
+    const message = `Olá ${prospect.name}! Somos do Vai Já Delivery. Estamos entrando em contato para conversar sobre uma possível parceria. Como podemos ajudar?`;
     
     const url = `https://wa.me/55${phoneLimpo}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank');
@@ -181,7 +180,7 @@ export default function AdminProspects() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">CRM / Prospecção</h1>
           <p className="text-muted-foreground">
-            Gerencie contatos de possíveis comércios e prestadores.
+            Gerencie contatos de possíveis comércios e entregadores.
           </p>
         </div>
         <Button onClick={() => handleOpenDialog()} className="gap-2">
@@ -245,7 +244,7 @@ export default function AdminProspects() {
                     )}
                   </TableCell>
                   <TableCell>
-                    {prospect.type === 'business' ? 'Comércio' : 'Profissional'}
+                    {prospect.type === 'business' ? 'Comércio' : 'Entregador'}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
@@ -311,7 +310,7 @@ export default function AdminProspects() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="business">Comércio (Restaurante, Loja...)</SelectItem>
-                    <SelectItem value="person">Profissional (Entregador, Prestador...)</SelectItem>
+                    <SelectItem value="person">Entregador</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

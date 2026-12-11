@@ -46,7 +46,7 @@ const HeroSection = () => {
                 transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
                 className="text-lg md:text-xl text-white/80 max-w-lg leading-relaxed"
               >
-                De delivery de comida a serviços profissionais e imóveis. Encontre tudo o que você precisa no Vai Já.
+                Encontre restaurantes, entregas e imóveis da sua região no Vai Já.
               </motion.p>
             </div>
 

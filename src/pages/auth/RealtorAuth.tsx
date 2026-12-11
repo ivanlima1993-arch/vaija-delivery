@@ -51,7 +51,7 @@ const RealtorAuth = () => {
                 });
                 
                 if (data.status === 'approved') {
-                    navigate("/profissional/imoveis");
+                    navigate("/corretor/imoveis");
                 }
             }
         } catch (error) {

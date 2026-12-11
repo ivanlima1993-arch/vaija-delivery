@@ -18,7 +18,6 @@ import {
   Pencil,
   Calendar as CalendarIcon,
   Package,
-  Wrench,
   ShieldCheck,
   Menu,
   Bike
@@ -471,19 +470,6 @@ const FranchiseeDashboard = () => {
               </div>
               <h3 className="font-bold text-lg">Gestão de Corretores</h3>
               <p className="text-muted-foreground text-sm">Aprovação e controle regional de corretores.</p>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white hover:bg-muted/50 cursor-pointer transition-all border-none shadow-soft group" onClick={() => navigate("/franqueado/servicos")}>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-2 bg-rose-500/10 rounded-lg text-rose-600">
-                  <Wrench className="w-6 h-6" />
-                </div>
-                <TrendingUp className="w-4 h-4 text-muted-foreground group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-              </div>
-              <h3 className="font-bold text-lg">Gestão de Serviços</h3>
-              <p className="text-muted-foreground text-sm">Controle de profissionais e serviços locais.</p>
             </CardContent>
           </Card>
 

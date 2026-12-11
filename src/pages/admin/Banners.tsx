@@ -240,7 +240,7 @@ const AdminBanners = () => {
                     <div className="space-y-2">
                       <Label>URL do Link (destino ao clicar)</Label>
                       <Input
-                        placeholder="/restaurantes, /servicos, https://..."
+                        placeholder="/restaurantes, /imoveis, https://..."
                         value={form.link_url}
                         onChange={e => setForm(f => ({ ...f, link_url: e.target.value }))}
                       />

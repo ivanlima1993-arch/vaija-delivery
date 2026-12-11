@@ -32,13 +32,9 @@ const faqs = [
     ]
   },
   {
-    category: "Serviços e Imóveis",
+    category: "Imóveis",
     icon: <ExternalLink className="w-5 h-5" />,
     questions: [
-      {
-        q: "Como contrato um profissional de serviços?",
-        a: "Acesse a aba 'Serviços', escolha a categoria desejada, analise o perfil e as avaliações do profissional e inicie um chat direto para solicitar um orçamento."
-      },
       {
         q: "Como funciona a compra/aluguel de imóveis?",
         a: "Você pode navegar pelos imóveis disponíveis, ver fotos e detalhes. Caso tenha interesse, clique em 'Falar com Corretor' para iniciar uma conversa direta via chat ou WhatsApp."

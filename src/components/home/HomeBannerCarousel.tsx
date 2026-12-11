@@ -23,14 +23,6 @@ const FALLBACK_BANNERS = [
     button_text: "Peça Agora",
     link_url: "/restaurantes"
   },
-  {
-    id: "2",
-    image_url: "https://images.unsplash.com/photo-1556911220-e15224bbafb0?q=80&w=1200&auto=format&fit=crop",
-    title: "Profissionais de Confiança",
-    subtitle: "De eletricistas a diaristas. Profissionais avaliados para sua casa.",
-    button_text: "Ver Serviços",
-    link_url: "/servicos"
-  }
 ];
 
 const HomeBannerCarousel = () => {
@@ -60,8 +52,9 @@ const HomeBannerCarousel = () => {
 
         if (error) throw error;
 
-        if (data && data.length > 0) {
-          setBanners(data);
+        const availableBanners = data?.filter((banner) => banner.link_url !== "/servicos") ?? [];
+        if (availableBanners.length > 0) {
+          setBanners(availableBanners);
         } else {
           setBanners(FALLBACK_BANNERS);
         }

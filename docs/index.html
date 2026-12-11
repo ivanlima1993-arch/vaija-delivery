@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Vai Já Delivery</title>
   <meta name="description"
-    content="Vai Já: Peça comida, contrate profissionais qualificados (reformas, limpeza, beleza) e gerencie entregas em tempo real — tudo em um só lugar." />
+    content="Vai Já: Peça comida e gerencie entregas em tempo real — tudo em um só lugar." />
   <meta name="author" content="Vai Já Delivery" />
 
   <!-- PWA Meta Tags -->
@@ -22,7 +22,7 @@
   <meta name="msapplication-tap-highlight" content="no" />
   <link rel="manifest" id="pwa-manifest" href="manifest.json" />
   <script>
-    // Dinamicamente troca o manifest se estiver na área de entregador, estabelecimento ou serviços
+    // Dinamicamente troca o manifest nas áreas de entregador e estabelecimento
     (function () {
       const hash = window.location.hash;
       const manifest = document.getElementById('pwa-manifest');
@@ -34,9 +34,6 @@
       } else if (hash.includes('estabelecimento')) {
         if (manifest) manifest.href = 'manifest-establishment.json';
         if (appleIcon) appleIcon.href = '/pwa-establishment-192x192.png';
-      } else if (hash.includes('prestador') || hash.includes('servicos') || hash.includes('services')) {
-        if (manifest) manifest.href = 'manifest-services.json';
-        if (appleIcon) appleIcon.href = '/pwa-services-192x192.png';
       }
     })();
   </script>
@@ -53,7 +50,7 @@
 
   <!-- Open Graph -->
   <meta property="og:title" content="Vai Já Delivery" />
-  <meta property="og:description" content="Peça comida, contrate profissionais qualificados e acompanhe suas entregas em tempo real com o Vai Já." />
+  <meta property="og:description" content="Peça comida e acompanhe suas entregas em tempo real com o Vai Já." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="/pwa-512x512.png" />
   <meta property="og:site_name" content="Vai Já Delivery" />
@@ -61,17 +58,17 @@
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Vai Já Delivery" />
-  <meta name="twitter:description" content="Peça comida, contrate profissionais qualificados e acompanhe suas entregas em tempo real com o Vai Já." />
+  <meta name="twitter:description" content="Peça comida e acompanhe suas entregas em tempo real com o Vai Já." />
   <meta name="twitter:image" content="/pwa-512x512.png" />
 
   <!-- Splash Screens for iOS -->
   <link rel="apple-touch-startup-image" href="./pwa-512x512.png" />
-  <script type="module" crossorigin src="./assets/index-Bd2Sf3vC.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/vendor-ui-CIW42va9.js">
+  <script type="module" crossorigin src="./assets/index-DBgPW49y.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/vendor-ui-CbES_jI5.js">
   <link rel="modulepreload" crossorigin href="./assets/vendor-utils-CUwQFOHL.js">
-  <link rel="modulepreload" crossorigin href="./assets/vendor-react-CPDvsN_D.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-react-CuyZb9OY.js">
   <link rel="modulepreload" crossorigin href="./assets/vendor-supabase-NeHC67BK.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-BFywAw2J.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-BOBSURx6.css">
 </head>
 
 <body>

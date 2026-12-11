@@ -68,10 +68,9 @@ const Categories = () => {
             
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {categories.map((category, index) => {
-                const categoryLink = 
-                  category.id === 'real-estate' ? '/imoveis' : 
-                  category.id === 'professionals' ? '/servicos' : 
-                  `/categorias/${category.id}`;
+                const categoryLink = category.id === 'real-estate'
+                  ? '/imoveis'
+                  : `/categorias/${category.id}`;
 
                 return (
                   <motion.div

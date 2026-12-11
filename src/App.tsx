@@ -43,7 +43,6 @@ import AdminCoupons from "./pages/admin/Coupons";
 import AdminPromotions from "./pages/admin/Promotions";
 import AdminInvoices from "./pages/admin/Invoices";
 import AdminWithdrawals from "./pages/admin/Withdrawals";
-import AdminServiceProviders from "./pages/admin/ServiceProviders";
 import AdminRealtors from "./pages/admin/Realtors";
 import AdminProspects from "./pages/admin/Prospects";
 import AdminFranchisees from "./pages/admin/Franchisees";
@@ -69,9 +68,6 @@ import { ConditionalSupportButton } from "./components/ConditionalSupportButton"
 import Restaurant from "./pages/Restaurant";
 import Cart from "./pages/Cart";
 import Wallet from "./pages/Wallet";
-import Services from "./pages/Services";
-import ProviderDashboard from "./pages/provider/Dashboard";
-import ProviderAuth from "./pages/auth/ProviderAuth";
 import Partners from "./pages/Partners";
 import RealEstate from "./pages/RealEstate";
 import RealEstateProperties from "./pages/provider/RealEstateProperties";
@@ -87,7 +83,6 @@ import ManageFranchiseeMenu from "./pages/franchisee/ManageMenu";
 import ManageFranchiseeOrders from "./pages/franchisee/ManageOrders";
 import ManageFranchiseePromotions from "./pages/franchisee/ManagePromotions";
 import ManageFranchiseeRealtors from "./pages/franchisee/ManageRealtors";
-import ManageFranchiseeServices from "./pages/franchisee/ManageServiceProviders";
 import ManageFranchiseeDrivers from "./pages/franchisee/ManageDrivers";
 import ManageFranchiseeFinancial from "./pages/franchisee/ManageFinancial";
 
@@ -176,7 +171,6 @@ const App = () => {
                 <Route path="/admin/faturas" element={<AdminInvoices />} />
                 <Route path="/admin/saques" element={<AdminWithdrawals />} />
                 <Route path="/admin/relatorios" element={<AdminReports />} />
-                <Route path="/admin/profissionais" element={<AdminServiceProviders />} />
                 <Route path="/admin/corretores" element={<AdminRealtors />} />
                 <Route path="/admin/prospeccao" element={<AdminProspects />} />
                 <Route path="/admin/configuracoes" element={<AdminSettings />} />
@@ -188,11 +182,8 @@ const App = () => {
                 <Route path="/entregador/ganhos" element={<DriverEarnings />} />
                 <Route path="/entregador/configuracoes" element={<DriverSettings />} />
                 <Route path="/pedido/:orderId" element={<OrderTracking />} />
-                <Route path="/servicos" element={<Services />} />
-                <Route path="/profissional" element={<ProviderDashboard />} />
-                <Route path="/profissional/auth" element={<ProviderAuth />} />
                 <Route path="/corretor/auth" element={<RealtorAuth />} />
-                <Route path="/profissional/imoveis" element={<RealEstateProperties />} />
+                <Route path="/corretor/imoveis" element={<RealEstateProperties />} />
                 <Route path="/instalar" element={<Install />} />
                 <Route path="/ajuda" element={<Help />} />
                 <Route path="/termos-de-uso" element={<TermsOfUse />} />
@@ -212,7 +203,6 @@ const App = () => {
                 <Route path="/franqueado/pedidos" element={<ManageFranchiseeOrders />} />
                 <Route path="/franqueado/promocoes" element={<ManageFranchiseePromotions />} />
                 <Route path="/franqueado/corretores" element={<ManageFranchiseeRealtors />} />
-                <Route path="/franqueado/servicos" element={<ManageFranchiseeServices />} />
                 <Route path="/franqueado/entregadores" element={<ManageFranchiseeDrivers />} />
                 <Route path="/franqueado/financeiro" element={<ManageFranchiseeFinancial />} />
                 <Route path="*" element={<NotFound />} />
