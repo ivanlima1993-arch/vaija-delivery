@@ -93,7 +93,10 @@ const AdminBanners = () => {
     }
     setSaving(true);
     try {
-      const maxPosition = banners.length > 0 ? Math.max(...banners.map(b => b.position)) : 0;
+      const maxPosition =
+        banners.length > 0
+          ? Math.max(...banners.map(b => b.position ?? 0))
+          : 0;
       const { error } = await supabase.from("home_banners").insert({
         image_url: form.image_url,
         title: form.title || null,

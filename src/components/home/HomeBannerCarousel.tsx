@@ -12,6 +12,7 @@ interface Banner {
   subtitle: string | null;
   button_text: string | null;
   link_url: string | null;
+  expires_at: string | null;
 }
 
 const FALLBACK_BANNERS = [
@@ -21,7 +22,8 @@ const FALLBACK_BANNERS = [
     title: "Sua refeição favorita",
     subtitle: "Entregue com velocidade em qualquer lugar da cidade.",
     button_text: "Peça Agora",
-    link_url: "/restaurantes"
+    link_url: "/restaurantes",
+    expires_at: null,
   },
 ];
 
@@ -52,7 +54,12 @@ const HomeBannerCarousel = () => {
 
         if (error) throw error;
 
-        const availableBanners = data?.filter((banner) => banner.link_url !== "/servicos") ?? [];
+        const now = new Date();
+        const availableBanners =
+          data?.filter((banner) =>
+            banner.link_url !== "/servicos" &&
+            (!banner.expires_at || new Date(banner.expires_at).getTime() > now.getTime())
+          ) ?? [];
         if (availableBanners.length > 0) {
           setBanners(availableBanners);
         } else {
@@ -71,10 +78,11 @@ const HomeBannerCarousel = () => {
 
   useEffect(() => {
     if (banners.length <= 1) return;
-    
+
     const timer = setInterval(() => {
+      if (document.hidden) return;
       handleNext();
-    }, 6000);
+    }, 5000);
     return () => clearInterval(timer);
   }, [currentIndex, banners.length]);
 
@@ -109,8 +117,8 @@ const HomeBannerCarousel = () => {
 
   if (loading) {
     return (
-      <div className="container py-8">
-        <div className="h-[300px] md:h-[450px] w-full rounded-[2.5rem] bg-muted animate-pulse flex items-center justify-center">
+      <div className="container px-4 md:px-6 py-5 md:py-8">
+        <div className="aspect-[16/10] sm:aspect-[16/8] lg:aspect-[16/6] w-full rounded-2xl md:rounded-[2.5rem] bg-muted animate-pulse flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary/30" />
         </div>
       </div>
@@ -120,9 +128,9 @@ const HomeBannerCarousel = () => {
   const currentBanner = banners[currentIndex];
 
   return (
-    <section className="container py-8 relative group">
-      <div className="relative h-[300px] md:h-[450px] overflow-hidden rounded-[2.5rem] shadow-2xl bg-muted">
-        <AnimatePresence initial={false} custom={direction}>
+    <section className="container px-4 md:px-6 py-5 md:py-8 relative group">
+      <div className="relative aspect-[16/10] sm:aspect-[16/8] lg:aspect-[16/6] min-h-[220px] max-h-[450px] overflow-hidden rounded-2xl md:rounded-[2.5rem] shadow-2xl bg-muted touch-pan-y">
+        <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
             key={currentBanner.id}
             custom={direction}
@@ -130,6 +138,13 @@ const HomeBannerCarousel = () => {
             initial="enter"
             animate="center"
             exit="exit"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.12}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -50) handleNext();
+              if (info.offset.x > 50) handlePrev();
+            }}
             transition={{
               x: { type: "spring", stiffness: 300, damping: 30 },
               opacity: { duration: 0.2 }
@@ -142,17 +157,17 @@ const HomeBannerCarousel = () => {
               style={{ backgroundImage: `url(${currentBanner.image_url})` }}
             >
               {/* Overlay Gradient */}
-              <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/5 md:from-black/65 md:via-black/20" />
             </div>
 
             {/* Content */}
-            <div className="relative z-10 h-full flex flex-col justify-center px-8 md:px-16 space-y-4 md:space-y-6">
+            <div className="relative z-10 h-full flex flex-col justify-end md:justify-center px-5 pb-12 sm:px-8 sm:pb-14 md:px-16 md:pb-0 space-y-2 md:space-y-5">
               {currentBanner.title && (
                 <motion.h2 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="text-4xl md:text-6xl font-black text-white leading-tight tracking-tighter"
+                  className="max-w-[14ch] text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white leading-[1.05] tracking-tighter"
                 >
                   {currentBanner.title}
                 </motion.h2>
@@ -162,7 +177,7 @@ const HomeBannerCarousel = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-lg md:text-xl text-white/90 max-w-lg font-medium"
+                  className="hidden sm:block text-base md:text-xl text-white/90 max-w-lg font-medium line-clamp-2"
                 >
                   {currentBanner.subtitle}
                 </motion.p>
@@ -191,12 +206,14 @@ const HomeBannerCarousel = () => {
           <div className="absolute inset-0 flex items-center justify-between px-4 opacity-0 group-hover:opacity-100 transition-opacity z-20">
             <button
               onClick={handlePrev}
+              aria-label="Banner anterior"
               className="w-12 h-12 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white hover:text-black transition-all"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
             <button
               onClick={handleNext}
+              aria-label="Próximo banner"
               className="w-12 h-12 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white hover:text-black transition-all"
             >
               <ChevronRight className="w-6 h-6" />
@@ -210,6 +227,8 @@ const HomeBannerCarousel = () => {
             {banners.map((_, i) => (
               <button
                 key={i}
+                aria-label={`Mostrar banner ${i + 1}`}
+                aria-current={i === currentIndex ? "true" : undefined}
                 onClick={() => {
                   setDirection(i > currentIndex ? 1 : -1);
                   setCurrentIndex(i);
