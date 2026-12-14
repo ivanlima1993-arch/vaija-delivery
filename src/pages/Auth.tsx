@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Mail, Lock, User, Phone, Store, ArrowLeft, Clock } from "lucide-react";
+import { Mail, Lock, User, Phone, Store, ArrowLeft, Clock, Cloud, Check } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { signInWithIdentifier } from "@/lib/authLogin";
 
@@ -25,8 +25,11 @@ const Auth = () => {
       setMode("update-password");
     }
   }, []);
+
   const [loading, setLoading] = useState(false);
   const [pendingApproval, setPendingApproval] = useState(false);
+  const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const [welcomeName, setWelcomeName] = useState("");
   const [createdAt, setCreatedAt] = useState<string | null>(null);
   const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
   const [loginIdentifier, setLoginIdentifier] = useState("");
@@ -37,6 +40,17 @@ const Auth = () => {
     phone: "",
     establishmentName: "",
   });
+
+  useEffect(() => {
+    if (!registrationSuccess) return;
+
+    const timer = window.setTimeout(() => {
+      setRegistrationSuccess(false);
+      navigate("/");
+    }, 4500);
+
+    return () => window.clearTimeout(timer);
+  }, [registrationSuccess, navigate]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -149,9 +163,12 @@ const Auth = () => {
         setPendingApproval(true);
         toast.success("Cadastro realizado! Aguarde a aprovação administrativa.");
       } else {
-        toast.success("Cadastro realizado com sucesso!");
-        navigate("/");
+        const firstName = formData.fullName.trim().split(/\s+/)[0] || "cliente";
+        setWelcomeName(firstName);
+        setRegistrationSuccess(true);
       }
+    } catch (error: any) {
+      toast.error(error.message || "Erro ao realizar cadastro");
     } finally {
       setLoading(false);
     }
@@ -520,6 +537,77 @@ const Auth = () => {
           </button>
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {registrationSuccess && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cadastro realizado"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.75, y: 30 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              transition={{ type: "spring", stiffness: 220, damping: 18 }}
+              className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-white/60 bg-white px-7 py-9 text-center shadow-2xl"
+            >
+              <motion.div
+                initial={{ x: -120, y: 20, opacity: 0 }}
+                animate={{ x: [0, 8, 0], y: [0, -8, 0], opacity: 1 }}
+                transition={{
+                  opacity: { duration: 0.4 },
+                  x: { delay: 0.4, duration: 2.5, repeat: Infinity, ease: "easeInOut" },
+                  y: { delay: 0.4, duration: 2.5, repeat: Infinity, ease: "easeInOut" },
+                }}
+                className="relative mx-auto mb-5 h-28 w-40"
+              >
+                <Cloud className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 fill-primary/10 text-primary" strokeWidth={1.4} />
+                <motion.div
+                  initial={{ scale: 0, rotate: -180 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ delay: 0.45, type: "spring", stiffness: 260, damping: 16 }}
+                  className="absolute left-1/2 top-[58%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-success text-success-foreground shadow-lg"
+                >
+                  <Check className="h-8 w-8" strokeWidth={3} />
+                </motion.div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25 }}
+              >
+                <h2 className="font-display text-2xl font-bold text-gray-900">
+                  Cadastro confirmado!
+                </h2>
+                <p className="mt-2 text-base text-gray-600">
+                  Seja bem-vindo(a), <strong className="text-primary">{welcomeName}</strong>!
+                </p>
+                <p className="mt-2 text-sm text-gray-500">
+                  Sua conta foi criada com sucesso.
+                </p>
+              </motion.div>
+
+              <Button
+                type="button"
+                variant="hero"
+                className="mt-7 h-12 w-full rounded-xl"
+                onClick={() => {
+                  setRegistrationSuccess(false);
+                  navigate("/");
+                }}
+              >
+                Começar agora
+              </Button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
