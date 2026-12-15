@@ -43,7 +43,16 @@ const AnnouncementBell = () => {
 
         setAnnouncements(current => [announcement, ...current.filter(item => item.id !== announcement.id)].slice(0, 20));
         if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-          new Notification(announcement.title, { body: announcement.message, icon: "/favicon.png" });
+          if ("serviceWorker" in navigator) {
+            void navigator.serviceWorker.ready
+              .then(registration => registration.showNotification(announcement.title, {
+                body: announcement.message,
+                icon: "/favicon.png",
+              }))
+              .catch(error => {
+                console.error("Could not display announcement notification:", error);
+              });
+          }
         }
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "announcements" }, () => {

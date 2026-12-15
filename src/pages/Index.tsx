@@ -41,7 +41,7 @@ const Index = () => {
             viewport={{ once: true, margin: "-50px" }}
             variants={fadeInUp}
           >
-            <PromoSection />
+            <ProductSlideSection />
           </motion.div>
 
           <motion.div
@@ -50,7 +50,7 @@ const Index = () => {
             viewport={{ once: true, margin: "-50px" }}
             variants={fadeInUp}
           >
-            <ProductSlideSection />
+            <PromoSection />
           </motion.div>
 
           <motion.div

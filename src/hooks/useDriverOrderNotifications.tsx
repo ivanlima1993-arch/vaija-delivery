@@ -142,22 +142,6 @@ export const useDriverOrderNotifications = () => {
           });
         }).catch(err => {
           console.error("ServiceWorker notification failed:", err);
-          try {
-            const notification = new Notification("🛵 Novo Pedido Disponível!", {
-              body: `${establishmentName}\nTaxa de entrega: R$ ${deliveryFee}`,
-              icon: "/pwa-192x192.png",
-              tag: `driver-order-${order.id}`,
-              requireInteraction: true,
-            });
-
-            notification.onclick = () => {
-              window.focus();
-              navigate("/entregador/disponiveis");
-              notification.close();
-            };
-          } catch (e) {
-            console.error("Manual notification fallback failed:", e);
-          }
         });
       }
     },

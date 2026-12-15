@@ -6,21 +6,6 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 
 const categories = DISPLAY_CATEGORIES.slice(0, 12);
 
-const categoryImages: Record<string, string> = {
-  restaurant: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=500&q=85",
-  market: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=85",
-  pharmacy: "https://images.unsplash.com/photo-1586015555751-63bb77f4322a?auto=format&fit=crop&w=500&q=85",
-  "real-estate": "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=500&q=85",
-  gas: "https://images.unsplash.com/photo-1625759161128-3fef8fefb768?auto=format&fit=crop&w=500&q=85",
-  "fast-food": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=85",
-  drinks: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=500&q=85",
-  pizza: "https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=500&q=85",
-  bakery: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=85",
-  butcher: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=500&q=85",
-  fashion: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=500&q=85",
-  water: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=500&q=85",
-};
-
 const CategorySection = () => {
   return (
     <section className="py-10 md:py-12 bg-transparent">
@@ -68,7 +53,7 @@ const CategorySection = () => {
                       >
                         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                           <img
-                            src={categoryImages[category.id]}
+                            src={category.image}
                             alt=""
                             loading="lazy"
                             className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

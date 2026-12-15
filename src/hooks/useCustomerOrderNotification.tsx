@@ -153,16 +153,6 @@ export const useCustomerOrderNotification = ({
         });
       }).catch(err => {
         console.error("ServiceWorker notification failed:", err);
-        try {
-          new Notification(message.title, {
-            body: `${message.body}\nPedido #${order.order_number}`,
-            icon: "/favicon.ico",
-            tag: `order-${order.id}-${order.status}`,
-            requireInteraction: order.status === "out_for_delivery",
-          });
-        } catch (e) {
-          console.error("Manual notification fallback failed:", e);
-        }
       });
     }
   }, [playNotificationSound]);

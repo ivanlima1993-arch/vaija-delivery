@@ -81,12 +81,23 @@ const Categories = () => {
                   >
                     <Link
                       to={categoryLink}
-                      className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-card shadow-soft hover:shadow-card transition-all hover:-translate-y-1"
+                      className="group flex flex-col rounded-2xl overflow-hidden bg-card text-card-foreground shadow-soft hover:shadow-elevated transition-all duration-300 hover:-translate-y-1"
                     >
-                      <div className={`w-16 h-16 rounded-xl ${category.color} flex items-center justify-center`}>
-                        <category.icon className="w-8 h-8" />
+                      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                        <img
+                          src={category.image}
+                          alt=""
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
+                        <div className={`absolute bottom-2 left-2 w-11 h-11 rounded-full ${category.color} flex items-center justify-center border-2 border-white/90 shadow-lg backdrop-blur-sm`}>
+                          <category.icon className="w-5 h-5" />
+                        </div>
                       </div>
-                      <span className="font-medium text-center">{category.name}</span>
+                      <span className="px-3 py-4 font-black text-center leading-tight min-h-16 flex items-center justify-center">
+                        {category.name}
+                      </span>
                     </Link>
                   </motion.div>
                 );

@@ -239,10 +239,10 @@ const ProductSlideSection = () => {
                       whileHover={{ y: -6, scale: 1.01 }}
                       transition={{ type: "spring", stiffness: 350, damping: 25 }}
                       onClick={() => handleProductClick(product.establishment_id)}
-                      className="relative rounded-[2.2rem] bg-card border border-border/40 overflow-hidden shadow-soft hover:shadow-card transition-shadow cursor-pointer flex flex-col h-[390px] w-full"
+                      className="relative rounded-[1.5rem] md:rounded-[2rem] bg-card border border-border/40 overflow-hidden shadow-soft hover:shadow-card transition-shadow cursor-pointer flex flex-col h-[340px] md:h-[360px] w-full"
                     >
                       {/* Product Image */}
-                      <div className="relative h-[190px] w-full overflow-hidden shrink-0 bg-muted">
+                      <div className="relative h-[150px] md:h-[165px] w-full overflow-hidden shrink-0 bg-muted">
                         <img
                           src={product.image_url || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=500&auto=format&fit=crop"}
                           alt={product.name}
@@ -267,7 +267,7 @@ const ProductSlideSection = () => {
                       </div>
 
                       {/* Card Body */}
-                      <div className="p-6 flex flex-col justify-between flex-grow">
+                      <div className="p-4 md:p-5 flex flex-col justify-between flex-grow">
                         <div>
                           {/* Store Name */}
                           {product.establishments?.name && (
@@ -305,7 +305,7 @@ const ProductSlideSection = () => {
 
                           <Button
                             size="sm"
-                            className="rounded-xl font-bold h-10 px-4 flex items-center gap-1.5 shadow-sm hover:shadow-md transition-all gradient-primary border-none text-white hover:scale-105 active:scale-95"
+                            className="rounded-xl font-bold h-9 px-3 flex items-center gap-1.5 shadow-sm hover:shadow-md transition-all gradient-primary border-none text-white hover:scale-105 active:scale-95"
                           >
                             <ShoppingBag className="w-4 h-4 text-white" />
                             <span>Pedir</span>

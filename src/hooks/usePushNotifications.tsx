@@ -47,28 +47,9 @@ export const usePushNotifications = () => {
           });
         }).catch(err => {
           console.error("ServiceWorker notification failed:", err);
-          try {
-            return new Notification(title, {
-              icon: "/pwa-192x192.png",
-              badge: "/pwa-192x192.png",
-              requireInteraction: true,
-              ...options,
-            });
-          } catch (e) {
-            console.error("Manual notification fallback failed:", e);
-          }
         });
       } else {
-        try {
-          return new Notification(title, {
-            icon: "/pwa-192x192.png",
-            badge: "/pwa-192x192.png",
-            requireInteraction: true,
-            ...options,
-          });
-        } catch (error) {
-          console.error("Error sending notification:", error);
-        }
+        console.warn("Service workers are unavailable; system notification was skipped");
       }
       return null;
     },

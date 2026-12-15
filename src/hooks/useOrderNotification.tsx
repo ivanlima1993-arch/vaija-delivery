@@ -232,17 +232,6 @@ export const useOrderNotification = ({
         });
       }).catch(err => {
         console.error("ServiceWorker notification failed:", err);
-        // Fallback to manual constructor if possible
-        try {
-          new Notification("🔔 Novo Pedido!", {
-            body: `Pedido #${orderNumber} - R$ ${orderTotal}`,
-            icon: "/pwa-192x192.png",
-            requireInteraction: true,
-            tag: `order-${order.id}`,
-          });
-        } catch (e) {
-          console.error("Manual notification fallback failed:", e);
-        }
       });
     }
   }, [addOrderToSoundList, navigate]);
