@@ -232,8 +232,16 @@ const Auth = () => {
         setWelcomeName(firstName);
         setRegistrationSuccess(true);
       }
-    } catch (error: any) {
-      toast.error(error.message || "Erro ao realizar cadastro");
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "";
+      if (/already registered|already exists/i.test(message)) {
+        setLoginIdentifier(formData.email);
+        setLoginMethod("email");
+        setMode("login");
+        toast.info("Este e-mail já está cadastrado. Entre na sua conta ou use “Esqueceu sua senha?” para recuperar o acesso.");
+      } else {
+        toast.error(message || "Erro ao realizar cadastro");
+      }
     } finally {
       setLoading(false);
     }
@@ -535,6 +543,28 @@ const Auth = () => {
                             placeholder="Selecione um ponto no mapa"
                             className="h-11"
                           />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-2">
+                            <Label htmlFor="customerMapNeighborhood">Bairro</Label>
+                            <Input
+                              id="customerMapNeighborhood"
+                              value={customerAddress.neighborhood}
+                              onChange={(e) => setCustomerAddress({ ...customerAddress, neighborhood: e.target.value })}
+                              placeholder="Informe o bairro se não foi encontrado"
+                              className="h-11"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="customerMapCity">Cidade</Label>
+                            <Input
+                              id="customerMapCity"
+                              value={customerAddress.city}
+                              onChange={(e) => setCustomerAddress({ ...customerAddress, city: e.target.value })}
+                              placeholder="Cidade"
+                              className="h-11"
+                            />
+                          </div>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-2">
