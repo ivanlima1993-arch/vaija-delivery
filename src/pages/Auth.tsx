@@ -6,15 +6,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Mail, Lock, User, Phone, Store, ArrowLeft, Clock, Cloud, Check } from "lucide-react";
+import { Mail, Lock, User, Phone, Store, ArrowLeft, Clock, Cloud, Check, MapPin } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { signInWithIdentifier } from "@/lib/authLogin";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import MapPicker from "@/components/map/MapPicker";
+import { Coordinates, GeocodedAddress } from "@/hooks/useMapbox";
+import { useAddress } from "@/contexts/AddressContext";
 
 type AuthMode = "login" | "register" | "register-establishment" | "forgot-password" | "update-password";
+
+interface CustomerAddress {
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  coordinates: Coordinates | null;
+}
 
 const Auth = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { selectedCityName } = useAddress();
   const initialMode = searchParams.get("mode") as AuthMode || "login";
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
@@ -33,6 +48,16 @@ const Auth = () => {
   const [createdAt, setCreatedAt] = useState<string | null>(null);
   const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
   const [loginIdentifier, setLoginIdentifier] = useState("");
+  const [addressMode, setAddressMode] = useState<"manual" | "map">("manual");
+  const [customerAddress, setCustomerAddress] = useState<CustomerAddress>({
+    street: "",
+    number: "",
+    complement: "",
+    neighborhood: "",
+    city: "",
+    state: "",
+    coordinates: null,
+  });
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -54,6 +79,18 @@ const Auth = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleMapAddressSelect = (address: GeocodedAddress) => {
+    setCustomerAddress((current) => ({
+      ...current,
+      street: address.street || address.address.split(",")[0] || "",
+      number: address.number || "",
+      neighborhood: address.neighborhood || "",
+      city: address.city || "",
+      state: address.state || "",
+      coordinates: address.coordinates,
+    }));
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -118,10 +155,37 @@ const Auth = () => {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (mode === "register") {
+      const { street, number, neighborhood, city, coordinates } = customerAddress;
+      if (!street.trim() || !number.trim() || !neighborhood.trim() || !city.trim()) {
+        toast.error("Preencha rua, número, bairro e cidade do endereço.");
+        return;
+      }
+      if (addressMode === "map" && !coordinates) {
+        toast.error("Selecione seu endereço no mapa.");
+        return;
+      }
+    }
+
     setLoading(true);
 
     try {
       const isEstablishment = mode === "register-establishment";
+      const deliveryAddress = isEstablishment
+        ? null
+        : {
+            ...customerAddress,
+            coordinates: addressMode === "map" ? customerAddress.coordinates : null,
+            formatted: [
+              `${customerAddress.street}, ${customerAddress.number}`,
+              customerAddress.complement,
+              customerAddress.neighborhood,
+              [customerAddress.city, customerAddress.state].filter(Boolean).join(" - "),
+            ]
+              .filter(Boolean)
+              .join(", "),
+          };
       const { data, error } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
@@ -132,6 +196,7 @@ const Auth = () => {
             role: isEstablishment ? "establishment" : "customer",
             establishment_name: isEstablishment ? formData.establishmentName : null,
             phone: formData.phone,
+            delivery_address: deliveryAddress,
           },
         },
       });
@@ -361,6 +426,141 @@ const Auth = () => {
                       className="h-12"
                     />
                   </div>
+                )}
+
+                {mode === "register" && (
+                  <section className="space-y-3 rounded-xl border border-border p-4">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-primary" />
+                      <h2 className="text-sm font-semibold">Endereço de entrega</h2>
+                    </div>
+                    <Tabs
+                      value={addressMode}
+                      onValueChange={(value) => setAddressMode(value as "manual" | "map")}
+                    >
+                      <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="manual">Digitar endereço</TabsTrigger>
+                        <TabsTrigger value="map">Escolher no mapa</TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="manual" className="space-y-3 pt-3">
+                        <div className="grid grid-cols-3 gap-3">
+                          <div className="col-span-2 space-y-2">
+                            <Label htmlFor="customerStreet">Rua</Label>
+                            <Input
+                              id="customerStreet"
+                              value={customerAddress.street}
+                              onChange={(e) => setCustomerAddress({ ...customerAddress, street: e.target.value })}
+                              placeholder="Nome da rua"
+                              className="h-11"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="customerAddressNumber">Número</Label>
+                            <Input
+                              id="customerAddressNumber"
+                              value={customerAddress.number}
+                              onChange={(e) => setCustomerAddress({ ...customerAddress, number: e.target.value })}
+                              placeholder="123"
+                              className="h-11"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="customerAddressComplement">Complemento (opcional)</Label>
+                          <Input
+                            id="customerAddressComplement"
+                            value={customerAddress.complement}
+                            onChange={(e) => setCustomerAddress({ ...customerAddress, complement: e.target.value })}
+                            placeholder="Apartamento, bloco, referência..."
+                            className="h-11"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-2">
+                            <Label htmlFor="customerNeighborhood">Bairro</Label>
+                            <Input
+                              id="customerNeighborhood"
+                              value={customerAddress.neighborhood}
+                              onChange={(e) => setCustomerAddress({ ...customerAddress, neighborhood: e.target.value })}
+                              placeholder="Bairro"
+                              className="h-11"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="customerCity">Cidade</Label>
+                            <Input
+                              id="customerCity"
+                              value={customerAddress.city}
+                              onChange={(e) => setCustomerAddress({ ...customerAddress, city: e.target.value })}
+                              placeholder="Cidade"
+                              className="h-11"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="customerState">Estado (opcional)</Label>
+                          <Input
+                            id="customerState"
+                            value={customerAddress.state}
+                            onChange={(e) => setCustomerAddress({ ...customerAddress, state: e.target.value })}
+                            placeholder="Estado"
+                            className="h-11"
+                          />
+                        </div>
+                      </TabsContent>
+                      <TabsContent value="map" className="space-y-3 pt-3">
+                        <p className="text-xs text-muted-foreground">
+                          Arraste a seta ou toque no mapa. O endereço será preenchido automaticamente.
+                        </p>
+                        <MapPicker
+                          cityName={selectedCityName}
+                          onLocationSelect={handleMapAddressSelect}
+                          requireUserSelection
+                          height="240px"
+                        />
+                        <div className="space-y-2">
+                          <Label htmlFor="customerMapAddress">
+                            Endereço encontrado
+                          </Label>
+                          <Input
+                            id="customerMapAddress"
+                            value={[
+                              customerAddress.street,
+                              customerAddress.neighborhood,
+                              [customerAddress.city, customerAddress.state].filter(Boolean).join(" - "),
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
+                            readOnly
+                            placeholder="Selecione um ponto no mapa"
+                            className="h-11"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-2">
+                            <Label htmlFor="customerMapNumber">Número</Label>
+                            <Input
+                              id="customerMapNumber"
+                              value={customerAddress.number}
+                              onChange={(e) => setCustomerAddress({ ...customerAddress, number: e.target.value })}
+                              placeholder="123"
+                              className="h-11"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="customerMapComplement">Complemento (opcional)</Label>
+                            <Input
+                              id="customerMapComplement"
+                              value={customerAddress.complement}
+                              onChange={(e) => setCustomerAddress({ ...customerAddress, complement: e.target.value })}
+                              placeholder="Apto, bloco..."
+                              className="h-11"
+                            />
+                          </div>
+                        </div>
+                      </TabsContent>
+                    </Tabs>
+                  </section>
                 )}
 
                 {mode === "login" && (

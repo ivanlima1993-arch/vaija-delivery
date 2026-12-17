@@ -13,9 +13,16 @@ interface MapPickerProps {
   onLocationSelect: (address: GeocodedAddress) => void;
   height?: string;
   cityName?: string | null;
+  requireUserSelection?: boolean;
 }
 
-const MapPicker = ({ initialCoordinates, onLocationSelect, height = "300px", cityName }: MapPickerProps) => {
+const MapPicker = ({
+  initialCoordinates,
+  onLocationSelect,
+  height = "300px",
+  cityName,
+  requireUserSelection = false,
+}: MapPickerProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const marker = useRef<mapboxgl.Marker | null>(null);
@@ -212,7 +219,9 @@ const MapPicker = ({ initialCoordinates, onLocationSelect, height = "300px", cit
             zoom: 14,
           });
           marker.current?.setLngLat([longitude, latitude]);
-          updateMarkerPositionRef.current(longitude, latitude);
+          if (!requireUserSelection) {
+            updateMarkerPositionRef.current(longitude, latitude);
+          }
         }
       } catch (err) {
         console.error("Error geocoding city name on load:", err);
@@ -220,7 +229,7 @@ const MapPicker = ({ initialCoordinates, onLocationSelect, height = "300px", cit
     };
 
     centerOnCity();
-  }, [cityName, mapLoaded, geocode, initialCoordinates]);
+  }, [cityName, mapLoaded, geocode, initialCoordinates, requireUserSelection]);
 
   const handleUseMyLocation = async () => {
     try {
