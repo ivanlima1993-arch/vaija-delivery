@@ -308,7 +308,12 @@ const Cart = () => {
       </header>
 
       <div className="container py-6 space-y-6 text-card-foreground">
-        <DeliveryAddressSelector selectedAddress={deliveryAddress} onAddressChange={setDeliveryAddress} />
+        <DeliveryAddressSelector
+          selectedAddress={deliveryAddress}
+          onAddressChange={setDeliveryAddress}
+          registeredAddress={user?.user_metadata?.delivery_address}
+          registeredUserId={user?.id ?? null}
+        />
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="flex items-center gap-3 p-4 bg-accent/50 rounded-xl">
           <Clock className="w-5 h-5 text-accent-foreground" />

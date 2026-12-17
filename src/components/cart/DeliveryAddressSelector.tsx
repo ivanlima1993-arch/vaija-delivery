@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, Plus, Check, Home, Briefcase, Map, Navigation, Route } from "lucide-react";
 import {
@@ -50,21 +50,82 @@ interface Neighborhood {
   city_id: string;
 }
 
+interface SignupAddress {
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  coordinates: Coordinates | null;
+}
+
 interface DeliveryAddressSelectorProps {
   selectedAddress: DeliveryAddress | null;
   onAddressChange: (address: DeliveryAddress | null) => void;
+  registeredAddress: unknown;
+  registeredUserId: string | null;
 }
 
-const DeliveryAddressSelector = ({ selectedAddress, onAddressChange }: DeliveryAddressSelectorProps) => {
+const parseSignupAddress = (value: unknown): SignupAddress | null => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+
+  const address = value as Record<string, unknown>;
+  const street = typeof address.street === "string" ? address.street.trim() : "";
+  const number = typeof address.number === "string" ? address.number.trim() : "";
+  const neighborhood = typeof address.neighborhood === "string" ? address.neighborhood.trim() : "";
+  const city = typeof address.city === "string" ? address.city.trim() : "";
+  const complement = typeof address.complement === "string" ? address.complement.trim() : "";
+  const state = typeof address.state === "string" ? address.state.trim() : "";
+
+  if (!street || !number || !neighborhood || !city) return null;
+
+  let coordinates: Coordinates | null = null;
+  if (address.coordinates && typeof address.coordinates === "object" && !Array.isArray(address.coordinates)) {
+    const rawCoordinates = address.coordinates as Record<string, unknown>;
+    if (
+      typeof rawCoordinates.latitude === "number" &&
+      Number.isFinite(rawCoordinates.latitude) &&
+      typeof rawCoordinates.longitude === "number" &&
+      Number.isFinite(rawCoordinates.longitude)
+    ) {
+      coordinates = {
+        latitude: rawCoordinates.latitude,
+        longitude: rawCoordinates.longitude,
+      };
+    }
+  }
+
+  return { street, number, complement, neighborhood, city, state, coordinates };
+};
+
+const normalizeAddressPart = (value: string) =>
+  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+
+const DeliveryAddressSelector = ({
+  selectedAddress,
+  onAddressChange,
+  registeredAddress,
+  registeredUserId,
+}: DeliveryAddressSelectorProps) => {
   const [open, setOpen] = useState(false);
   const [addresses, setAddresses] = useState<DeliveryAddress[]>(() => {
     const saved = localStorage.getItem("deliveryAddresses");
     return saved ? JSON.parse(saved) : [];
   });
+  const [signupDeliveryAddress, setSignupDeliveryAddress] = useState<DeliveryAddress | null>(null);
+  const initializedSignupUserId = useRef<string | null>(null);
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [neighborhoods, setNeighborhoods] = useState<Neighborhood[]>([]);
+  const [neighborhoodsLoadedForCityId, setNeighborhoodsLoadedForCityId] = useState<string | null>(null);
   const [loadingNeighborhoods, setLoadingNeighborhoods] = useState(false);
-  const { selectedCityId, selectedCityName } = useAddress();
+  const {
+    selectedCityId,
+    selectedCityName,
+    cities,
+    setSelectedCityId,
+    isLoading: citiesLoading,
+  } = useAddress();
   const [addressMode, setAddressMode] = useState<"manual" | "map">("manual");
   const [mapAddress, setMapAddress] = useState<GeocodedAddress | null>(null);
   const { calculateFee } = useDeliveryFee();
@@ -95,6 +156,7 @@ const DeliveryAddressSelector = ({ selectedAddress, onAddressChange }: DeliveryA
       if (!selectedCityId) return;
 
       setLoadingNeighborhoods(true);
+      setNeighborhoodsLoadedForCityId(null);
       const { data, error } = await supabase
         .from("neighborhoods")
         .select("id, name, delivery_fee, city_id")
@@ -104,7 +166,11 @@ const DeliveryAddressSelector = ({ selectedAddress, onAddressChange }: DeliveryA
 
       if (!error && data) {
         setNeighborhoods(data);
+      } else if (error) {
+        console.error("Erro ao carregar bairros:", error);
+        setNeighborhoods([]);
       }
+      setNeighborhoodsLoadedForCityId(selectedCityId);
       setLoadingNeighborhoods(false);
     };
 
@@ -147,6 +213,69 @@ const DeliveryAddressSelector = ({ selectedAddress, onAddressChange }: DeliveryA
     onAddressChange(address);
     setOpen(false);
   }, [establishmentId, calculateFee, onAddressChange]);
+
+  useEffect(() => {
+    if (
+      !registeredUserId ||
+      citiesLoading ||
+      !selectedCityId ||
+      neighborhoodsLoadedForCityId !== selectedCityId ||
+      initializedSignupUserId.current === registeredUserId
+    ) {
+      return;
+    }
+
+    const signupAddress = parseSignupAddress(registeredAddress);
+    if (!signupAddress) return;
+
+    const matchingCities = cities.filter(
+      (city) => normalizeAddressPart(city.name) === normalizeAddressPart(signupAddress.city)
+    );
+    const matchedCity =
+      matchingCities.find((city) => normalizeAddressPart(city.state) === normalizeAddressPart(signupAddress.state)) ||
+      matchingCities[0];
+
+    if (matchedCity && matchedCity.id !== selectedCityId) {
+      setSelectedCityId(matchedCity.id);
+      return;
+    }
+
+    const cityId = matchedCity?.id || selectedCityId;
+    const normalizedNeighborhood = normalizeAddressPart(signupAddress.neighborhood);
+    const matchingNeighborhood = neighborhoods.find(
+      (neighborhood) =>
+        neighborhood.city_id === cityId &&
+        normalizeAddressPart(neighborhood.name) === normalizedNeighborhood
+    );
+    const address: DeliveryAddress = {
+      id: `signup-${registeredUserId}`,
+      label: `${signupAddress.street}, ${signupAddress.number}`,
+      street: signupAddress.street,
+      number: signupAddress.number,
+      complement: signupAddress.complement || undefined,
+      neighborhoodId: matchingNeighborhood?.id,
+      neighborhoodName: matchingNeighborhood?.name || signupAddress.neighborhood,
+      cityId,
+      cityName: [signupAddress.city, signupAddress.state].filter(Boolean).join(" - "),
+      deliveryFee: matchingNeighborhood?.delivery_fee ?? 5,
+      type: "home",
+      coordinates: signupAddress.coordinates || undefined,
+    };
+
+    initializedSignupUserId.current = registeredUserId;
+    setSignupDeliveryAddress(address);
+    void handleSelectAddress(address);
+  }, [
+    registeredAddress,
+    registeredUserId,
+    citiesLoading,
+    selectedCityId,
+    neighborhoodsLoadedForCityId,
+    cities,
+    setSelectedCityId,
+    neighborhoods,
+    handleSelectAddress,
+  ]);
 
   const handleMapLocationSelect = useCallback((geocoded: GeocodedAddress) => {
     setMapAddress(geocoded);
@@ -293,7 +422,12 @@ const DeliveryAddressSelector = ({ selectedAddress, onAddressChange }: DeliveryA
     setAddressMode("manual");
   };
 
-  const filteredAddresses = addresses.filter(a => a.cityId === selectedCityId);
+  const filteredAddresses = [
+    ...addresses,
+    ...(signupDeliveryAddress && !addresses.some((address) => address.id === signupDeliveryAddress.id)
+      ? [signupDeliveryAddress]
+      : []),
+  ].filter((address) => address.cityId === selectedCityId);
 
   return (
     <>
