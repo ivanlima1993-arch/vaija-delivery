@@ -141,6 +141,21 @@ serve(async (req) => {
       if (!orderId) throw new Error("Order ID is required");
       if (!amount || amount <= 0) throw new Error("Invalid amount");
 
+      const { data: order, error: orderError } = await supabase
+        .from("orders")
+        .select("id, customer_id, total, payment_method")
+        .eq("id", orderId)
+        .eq("customer_id", user.id)
+        .maybeSingle();
+
+      if (orderError) throw orderError;
+      if (!order || order.payment_method !== "pix") {
+        throw new Error("Pedido PIX não encontrado para este cliente");
+      }
+      if (Math.abs(Number(order.total) - Number(amount)) > 0.01) {
+        throw new Error("O valor do pagamento não corresponde ao pedido");
+      }
+
       const customerId = await findOrCreateCustomer(user.id, cpfCnpj || customerCpfCnpj);
 
       // Create PIX payment
@@ -341,6 +356,37 @@ serve(async (req) => {
     if (action === "check_status") {
       const { paymentId } = params;
       const payment = await asaasFetch(`/payments/${paymentId}`);
+
+      if (
+        (payment.status === "RECEIVED" || payment.status === "CONFIRMED") &&
+        payment.billingType === "PIX" &&
+        payment.externalReference &&
+        !payment.externalReference.startsWith("recharge:")
+      ) {
+        const { data: order, error: orderError } = await supabase
+          .from("orders")
+          .select("id, total, payment_status")
+          .eq("id", payment.externalReference)
+          .eq("customer_id", user.id)
+          .eq("payment_method", "pix")
+          .maybeSingle();
+
+        if (orderError) throw orderError;
+        if (!order || Math.abs(Number(order.total) - Number(payment.value)) > 0.01) {
+          throw new Error("Pagamento não corresponde a um pedido PIX deste cliente");
+        }
+
+        if (order.payment_status !== "paid") {
+          const { error: updateError } = await supabase
+            .from("orders")
+            .update({ payment_status: "paid" })
+            .eq("id", order.id)
+            .eq("customer_id", user.id)
+            .eq("payment_method", "pix");
+
+          if (updateError) throw updateError;
+        }
+      }
 
       // Auto-credit recharge if paid
       if (
