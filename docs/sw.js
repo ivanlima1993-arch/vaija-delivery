@@ -1,1 +1,36 @@
-if(!self.define){let e,i={};const s=(s,n)=>(s=new URL(s+".js",n).href,i[s]||new Promise(i=>{if("document"in self){const e=document.createElement("script");e.src=s,e.onload=i,document.head.appendChild(e)}else e=s,importScripts(s),i()}).then(()=>{let e=i[s];if(!e)throw new Error(`Module ${s} didn’t register its module`);return e}));self.define=(n,r)=>{const a=e||("document"in self?document.currentScript.src:"")||location.href;if(i[a])return;let o={};const f=e=>s(e,a),l={module:{uri:a},exports:o,require:f};i[a]=Promise.all(n.map(e=>l[e]||f(e))).then(e=>(r(...e),o))}}define(["./workbox-354287e6"],function(e){"use strict";importScripts("/notification-handler.js"),self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"teste.html",revision:"874581deffcefc633b4b11f49e8f9c33"},{url:"pwa-establishment-512x512.png",revision:"490d08a27622584c4d08f72b941d94a2"},{url:"pwa-establishment-192x192.png",revision:"490d08a27622584c4d08f72b941d94a2"},{url:"pwa-driver-512x512.png",revision:"f9870d9fada1985286e13f0a5b01de79"},{url:"pwa-driver-192x192.png",revision:"f9870d9fada1985286e13f0a5b01de79"},{url:"pwa-512x512.png",revision:"56a5431223fae4fff75c30114dd87ea3"},{url:"pwa-192x192.png",revision:"56a5431223fae4fff75c30114dd87ea3"},{url:"placeholder.svg",revision:"35707bd9960ba5281c72af927b79291f"},{url:"notification-handler.js",revision:"37fef4a0edd80848b001803765ba0450"},{url:"index.html",revision:"f8be6752a1c9cce4b839aa91b8a5e8e8"},{url:"favicon.png",revision:"7fed30b20def2fe1259c3f2c5e4af8ef"},{url:"favicon.ico",revision:"9f504444f85a5af2eef9264b02ae40be"},{url:"assets/workbox-window.prod.es5-vqzQaGvo.js",revision:null},{url:"assets/web-BQeTeAHD.js",revision:null},{url:"assets/logo-cjsra0SH.png",revision:null},{url:"assets/index-CDtpZEKZ.js",revision:null},{url:"assets/index-ByYv0k3o.css",revision:null},{url:"assets/index-0b6op4VU.js",revision:null},{url:"favicon.ico",revision:"9f504444f85a5af2eef9264b02ae40be"},{url:"manifest.json",revision:"69bc65207ab831912113f9d51b0d69da"},{url:"robots.txt",revision:"d81784e3d6f5f03bf72788f1ba043f3e"},{url:"sitemap.xml",revision:"e568147c34ce2c24cc95ecf465a1645b"}],{}),e.cleanupOutdatedCaches(),e.registerRoute(new e.NavigationRoute(e.createHandlerBoundToURL("index.html"))),e.registerRoute(/^https:\/\/iartslbielcqmuhygzku\.supabase\.co\/.*/i,new e.NetworkFirst({cacheName:"supabase-cache",plugins:[new e.ExpirationPlugin({maxEntries:100,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/^https:\/\/api\.mapbox\.com\/.*/i,new e.CacheFirst({cacheName:"mapbox-cache",plugins:[new e.ExpirationPlugin({maxEntries:50,maxAgeSeconds:604800})]}),"GET")});
+const CACHE_NAME = "vaija-delivery-v65306e9";
+
+self.addEventListener("install", () => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((names) => Promise.all(
+        names
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        return cached || Response.error();
+      })
+  );
+});
