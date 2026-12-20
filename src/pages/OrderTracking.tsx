@@ -27,6 +27,7 @@ import {
   Bell,
   BellOff,
   QrCode,
+  XCircle,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
