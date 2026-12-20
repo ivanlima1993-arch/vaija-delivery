@@ -275,6 +275,14 @@ const Cart = () => {
     }
   };
 
+  const handlePixClosed = () => {
+    setPixModalOpen(false);
+    if (currentOrderId) {
+      clearCart();
+      navigate(`/pedido/${currentOrderId}`);
+    }
+  };
+
   if (items.length === 0) {
     return (
       <div className="min-h-screen bg-background">
@@ -476,7 +484,7 @@ const Cart = () => {
       </div>
 
       {/* Asaas PIX Modal */}
-      <AsaasPixModal open={pixModalOpen} onClose={() => setPixModalOpen(false)} pixData={pixData} onPaymentConfirmed={handlePixConfirmed} />
+      <AsaasPixModal open={pixModalOpen} onClose={handlePixClosed} pixData={pixData} onPaymentConfirmed={handlePixConfirmed} />
 
       {/* Asaas Credit Card Modal */}
       <AsaasCreditCardModal open={creditCardModalOpen} onClose={() => setCreditCardModalOpen(false)} onSubmit={handleCreditCardSubmit} isProcessing={processingCard} />

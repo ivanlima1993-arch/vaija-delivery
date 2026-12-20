@@ -54,7 +54,7 @@ const AsaasPixModal = ({ open, onClose, pixData, onPaymentConfirmed }: AsaasPixM
   if (!pixData) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-center">Pagamento via PIX</DialogTitle>

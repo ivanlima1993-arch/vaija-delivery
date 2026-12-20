@@ -644,6 +644,7 @@ export type Database = {
         Row: {
           cancellation_reason: string | null
           cancelled_at: string | null
+          asaas_payment_id: string | null
           confirmed_at: string | null
           created_at: string
           customer_id: string | null
@@ -674,6 +675,7 @@ export type Database = {
         Insert: {
           cancellation_reason?: string | null
           cancelled_at?: string | null
+          asaas_payment_id?: string | null
           confirmed_at?: string | null
           created_at?: string
           customer_id?: string | null
@@ -704,6 +706,7 @@ export type Database = {
         Update: {
           cancellation_reason?: string | null
           cancelled_at?: string | null
+          asaas_payment_id?: string | null
           confirmed_at?: string | null
           created_at?: string
           customer_id?: string | null

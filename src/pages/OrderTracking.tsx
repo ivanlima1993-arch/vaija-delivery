@@ -9,6 +9,7 @@ import DriverTrackingMap from "@/components/tracking/DriverTrackingMap";
 import { ReviewModal } from "@/components/reviews/ReviewModal";
 import { StarRating } from "@/components/reviews/StarRating";
 import ChatButton from "@/components/chat/ChatButton";
+import AsaasPixModal from "@/components/cart/AsaasPixModal";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ import {
   Star,
   Bell,
   BellOff,
+  QrCode,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -66,6 +68,9 @@ const OrderTracking = () => {
   );
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [pixModalOpen, setPixModalOpen] = useState(false);
+  const [pixData, setPixData] = useState<{ paymentId: string; pixQrCode: string; pixCopyPaste: string } | null>(null);
+  const [isLoadingPix, setIsLoadingPix] = useState(false);
 
   const { data: existingReview, refetch: refetchReview } = useOrderReview(orderId);
 
@@ -135,7 +140,7 @@ const OrderTracking = () => {
   };
 
   const handleCustomerCancel = async () => {
-    if (!order || order.status !== 'pending' || elapsedMinutes < 10) return;
+    if (!order || order.status !== 'pending') return;
     
     setIsCancelling(true);
     try {
@@ -164,6 +169,33 @@ const OrderTracking = () => {
     } finally {
       setIsCancelling(false);
     }
+  };
+
+  const handleRetakePix = async () => {
+    if (!order) return;
+    setIsLoadingPix(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("asaas-payment", {
+        body: { action: "get_pix", orderId: order.id },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setPixData({
+        paymentId: data.paymentId,
+        pixQrCode: data.pixQrCode,
+        pixCopyPaste: data.pixCopyPaste,
+      });
+      setPixModalOpen(true);
+    } catch (error: any) {
+      toast.error(error?.message || "Não foi possível reabrir o PIX");
+    } finally {
+      setIsLoadingPix(false);
+    }
+  };
+
+  const handlePixPaid = async () => {
+    await fetchOrder();
   };
 
   const fetchOrder = async () => {
@@ -387,22 +419,68 @@ const OrderTracking = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.15 }}
           >
-            <Card className="border-yellow-200 bg-yellow-50/50">
+              <Card className="border-yellow-200 bg-yellow-50/50">
               <CardContent className="p-4 space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center shrink-0">
-                    <Clock className="w-5 h-5 text-yellow-600" />
+                  {order.payment_method === 'pix' && order.payment_status === 'awaiting_payment' ? (
+                    <button
+                      type="button"
+                      onClick={handleRetakePix}
+                      className="w-full text-left flex items-start gap-3"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center shrink-0">
+                        <QrCode className="w-5 h-5 text-yellow-600" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-bold text-yellow-800 text-sm">Pagamento PIX pendente</h3>
+                        <p className="text-xs text-yellow-700 leading-relaxed">
+                          Seu pedido ainda não foi liberado. Clique aqui para abrir novamente o QR Code e concluir o pagamento.
+                        </p>
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center shrink-0">
+                        <Clock className="w-5 h-5 text-yellow-600" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-yellow-800 text-sm">Aguardando Confirmação</h3>
+                        <p className="text-xs text-yellow-700 leading-relaxed">
+                          O estabelecimento tem até 30 minutos para confirmar seu pedido.
+                          Já se passaram <strong>{elapsedMinutes} minutos</strong>.
+                        </p>
+                      </div>
                   </div>
-                  <div>
-                    <h3 className="font-bold text-yellow-800 text-sm">Aguardando Confirmação</h3>
-                    <p className="text-xs text-yellow-700 leading-relaxed">
-                      O estabelecimento tem até 30 minutos para confirmar seu pedido. 
-                      Já se passaram <strong>{elapsedMinutes} minutos</strong>.
-                    </p>
-                  </div>
-                </div>
+                  )}
 
-                {elapsedMinutes >= 10 ? (
+                  {order.payment_method === 'pix' && order.payment_status === 'awaiting_payment' ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        className="h-11 rounded-xl font-bold"
+                        onClick={handleRetakePix}
+                        disabled={isLoadingPix}
+                      >
+                        {isLoadingPix ? (
+                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        ) : (
+                          <QrCode className="w-4 h-4 mr-2" />
+                        )}
+                        RETOMAR PIX
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        className="h-11 rounded-xl font-bold"
+                        onClick={handleCustomerCancel}
+                        disabled={isCancelling}
+                      >
+                        {isCancelling ? (
+                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        ) : (
+                          <XCircle className="w-4 h-4 mr-2" />
+                        )}
+                        CANCELAR
+                      </Button>
+                    </div>
+                  ) : elapsedMinutes >= 10 ? (
                   <Button 
                     variant="destructive" 
                     className="w-full h-11 rounded-xl font-bold shadow-lg"
@@ -624,6 +702,13 @@ const OrderTracking = () => {
           </motion.div>
         )}
       </div>
+
+      <AsaasPixModal
+        open={pixModalOpen}
+        onClose={() => setPixModalOpen(false)}
+        pixData={pixData}
+        onPaymentConfirmed={handlePixPaid}
+      />
 
       {/* Review Modal */}
       {establishment && (

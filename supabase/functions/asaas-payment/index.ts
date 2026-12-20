@@ -187,12 +187,66 @@ serve(async (req) => {
         }
       }
 
+      await supabase
+        .from("orders")
+        .update({ asaas_payment_id: payment.id })
+        .eq("id", orderId)
+        .eq("customer_id", user.id)
+        .eq("payment_method", "pix");
+
       // Get PIX QR code
       const pixQr = await asaasFetch(`/payments/${payment.id}/pixQrCode`);
 
       return new Response(
         JSON.stringify({
           paymentId: payment.id,
+          status: payment.status,
+          pixQrCode: pixQr.encodedImage,
+          pixCopyPaste: pixQr.payload,
+          expirationDate: pixQr.expirationDate,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (action === "get_pix") {
+      const { orderId, paymentId } = params;
+
+      if (!orderId && !paymentId) throw new Error("Order ID or payment ID is required");
+
+      let resolvedPaymentId = paymentId;
+      if (!resolvedPaymentId) {
+        const { data: order, error: orderError } = await supabase
+          .from("orders")
+          .select("id, customer_id, payment_method, payment_status, asaas_payment_id")
+          .eq("id", orderId)
+          .eq("customer_id", user.id)
+          .maybeSingle();
+
+        if (orderError) throw orderError;
+        if (!order || order.payment_method !== "pix") {
+          throw new Error("Pedido PIX não encontrado");
+        }
+        if (order.payment_status === "paid") {
+          throw new Error("Este pagamento já foi confirmado");
+        }
+
+        resolvedPaymentId = order.asaas_payment_id;
+      }
+
+      if (!resolvedPaymentId) {
+        throw new Error("Pagamento PIX não encontrado para este pedido");
+      }
+
+      const payment = await asaasFetch(`/payments/${resolvedPaymentId}`);
+      if (payment.status === "RECEIVED" || payment.status === "CONFIRMED") {
+        throw new Error("Este pagamento já foi confirmado");
+      }
+
+      const pixQr = await asaasFetch(`/payments/${resolvedPaymentId}/pixQrCode`);
+      return new Response(
+        JSON.stringify({
+          paymentId: resolvedPaymentId,
           status: payment.status,
           pixQrCode: pixQr.encodedImage,
           pixCopyPaste: pixQr.payload,
