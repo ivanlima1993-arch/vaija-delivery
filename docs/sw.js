@@ -1,4 +1,4 @@
-const CACHE_NAME = "vaija-delivery-v65306e9";
+const CACHE_NAME = "vaija-delivery-v4388be8";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
