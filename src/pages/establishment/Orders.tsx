@@ -96,9 +96,11 @@ const EstablishmentOrders = () => {
       
       orders.forEach(order => {
         if (order.status === 'pending') {
-          const created = new Date(order.created_at).getTime();
-          const diff = Math.floor((now - created) / 1000 / 60);
-          newElapsed[order.id] = diff;
+          const dueAt = order.scheduled_at
+            ? new Date(order.scheduled_at).getTime()
+            : new Date(order.created_at).getTime();
+          const diff = Math.floor((now - dueAt) / 1000 / 60);
+          newElapsed[order.id] = Math.max(0, diff);
 
           // Auto-cancel if 30 minutes passed
           if (diff >= 30) {
@@ -144,8 +146,10 @@ const EstablishmentOrders = () => {
       const updatedData = await Promise.all(data.map(async (o) => {
         if (!o) return o;
         
-        const created = new Date(o.created_at).getTime();
-        const diff = Math.floor((now - created) / 1000 / 60);
+        const dueAt = o.scheduled_at
+          ? new Date(o.scheduled_at).getTime()
+          : new Date(o.created_at).getTime();
+        const diff = Math.floor((now - dueAt) / 1000 / 60);
 
         if (o.status === 'pending' && diff >= 30) {
           console.log(`Establishment Orders: Auto-cancelling order ${o.id}`);
@@ -220,12 +224,12 @@ const EstablishmentOrders = () => {
     return filter === "all" ? true : o.status === filter;
   });
 
-  const getNextStatus = (currentStatus: OrderStatus): OrderStatus | null => {
+  const getNextStatus = (currentStatus: OrderStatus, fulfillmentType: string): OrderStatus | null => {
     const flow: Record<OrderStatus, OrderStatus | null> = {
       pending: "confirmed",
       confirmed: "preparing",
       preparing: "ready",
-      ready: "out_for_delivery",
+      ready: fulfillmentType === "pickup" ? "delivered" : "out_for_delivery",
       out_for_delivery: "delivered",
       delivered: null,
       cancelled: null,
@@ -267,7 +271,8 @@ const EstablishmentOrders = () => {
           <div class="section">
             <p><strong>Cliente:</strong> ${order.customer_name}</p>
             <p><strong>Telefone:</strong> ${order.customer_phone}</p>
-            <p><strong>Endereço:</strong> ${order.delivery_address}</p>
+            <p><strong>${order.fulfillment_type === "pickup" ? "Retirada no local" : "Endereço de entrega"}:</strong> ${order.delivery_address}</p>
+            ${order.scheduled_at ? `<p><strong>Agendado para:</strong> ${new Date(order.scheduled_at).toLocaleString("pt-BR")}</p>` : ""}
           </div>
 
           <div class="section">
@@ -452,7 +457,7 @@ const EstablishmentOrders = () => {
                 const StatusConfig = statusConfig[statusKey] || statusConfig.pending;
                 const StatusIcon = StatusConfig.icon;
                 const items = orderItems[order.id] || [];
-                const nextStatus = getNextStatus(statusKey);
+                const nextStatus = getNextStatus(statusKey, order.fulfillment_type);
 
                 return (
                   <motion.div
@@ -475,7 +480,9 @@ const EstablishmentOrders = () => {
                           <div className="flex items-center gap-2">
                             <Badge className={`${StatusConfig.color} text-white`}>
                               <StatusIcon className="w-3 h-3 mr-1" />
-                              {StatusConfig.label}
+                              {statusKey === "ready" && order.fulfillment_type === "pickup"
+                                ? "Pronto para retirada"
+                                : StatusConfig.label}
                             </Badge>
                             <ChatButton
                               orderId={order.id}
@@ -507,7 +514,7 @@ const EstablishmentOrders = () => {
                           {new Date(order.created_at).toLocaleString("pt-BR")}
                         </div>
 
-                        {order.status === 'pending' && (
+                        {order.status === 'pending' && (!order.scheduled_at || new Date(order.scheduled_at).getTime() <= Date.now()) && (
                           <div className={`flex items-center gap-2 p-2 rounded-xl border animate-pulse ${
                             (elapsedTimes[order.id] || 0) >= 25 
                               ? "bg-red-50 border-red-200 text-red-700" 
@@ -522,7 +529,15 @@ const EstablishmentOrders = () => {
                           </div>
                         )}
 
-                        <div className="flex items-center gap-2 py-1">
+                        <div className="flex items-center gap-2 py-1 flex-wrap">
+                          <Badge variant="outline">
+                            {order.fulfillment_type === "pickup" ? "Retirada" : "Entrega"}
+                          </Badge>
+                          {order.scheduled_at && (
+                            <Badge variant="outline">
+                              Agendado: {new Date(order.scheduled_at).toLocaleString("pt-BR")}
+                            </Badge>
+                          )}
                           <Badge variant="secondary" className="bg-muted text-foreground flex gap-1 items-center">
                             {order.payment_method === 'pix' || order.payment_method === 'credit_card' ? (
                               <CreditCard className="w-3 h-3" />
@@ -575,7 +590,9 @@ const EstablishmentOrders = () => {
                                 updateOrderStatus(order.id, nextStatus);
                               }}
                             >
-                              {statusConfig[nextStatus].label}
+                              {order.fulfillment_type === "pickup" && nextStatus === "delivered"
+                                ? "Marcar como retirado"
+                                : statusConfig[nextStatus].label}
                             </Button>
                           )}
                         </div>
@@ -636,7 +653,9 @@ const EstablishmentOrders = () => {
                     <Badge
                       className={`${statusConfig[selectedOrder.status].color} text-white`}
                     >
-                      {statusConfig[selectedOrder.status].label}
+                      {selectedOrder.status === "ready" && selectedOrder.fulfillment_type === "pickup"
+                        ? "Pronto para retirada"
+                        : statusConfig[selectedOrder.status].label}
                     </Badge>
                   </div>
                 </div>
@@ -655,6 +674,14 @@ const EstablishmentOrders = () => {
                     <MapPin className="w-4 h-4 text-primary mt-0.5" />
                     <span className="text-gray-700">{selectedOrder.delivery_address}</span>
                   </div>
+                  <p className="text-sm font-semibold">
+                    {selectedOrder.fulfillment_type === "pickup" ? "Retirada na loja" : "Entrega"}
+                  </p>
+                  {selectedOrder.scheduled_at && (
+                    <p className="text-sm text-muted-foreground">
+                      Agendado para {new Date(selectedOrder.scheduled_at).toLocaleString("pt-BR")}
+                    </p>
+                  )}
 
                   <div className="pt-2 border-t mt-2">
                     <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">Pagamento</p>
@@ -760,11 +787,11 @@ const EstablishmentOrders = () => {
                       Recusar
                     </Button>
                   )}
-                  {getNextStatus(selectedOrder.status) && (
+                  {getNextStatus(selectedOrder.status, selectedOrder.fulfillment_type) && (
                     <Button
                       className="flex-1"
                       onClick={() => {
-                        const next = getNextStatus(selectedOrder.status);
+                        const next = getNextStatus(selectedOrder.status, selectedOrder.fulfillment_type);
                         if (next) {
                           updateOrderStatus(selectedOrder.id, next);
                           setSelectedOrder(null);
@@ -772,7 +799,9 @@ const EstablishmentOrders = () => {
                       }}
                     >
                       <CheckCircle className="w-4 h-4 mr-2" />
-                      {statusConfig[getNextStatus(selectedOrder.status)!]?.label || "Próximo Passo"}
+                      {selectedOrder.fulfillment_type === "pickup" && selectedOrder.status === "ready"
+                        ? "Marcar como retirado"
+                        : statusConfig[getNextStatus(selectedOrder.status, selectedOrder.fulfillment_type)!]?.label || "Próximo Passo"}
                     </Button>
                   )}
                 </div>

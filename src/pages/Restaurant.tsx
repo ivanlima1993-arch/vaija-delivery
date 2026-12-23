@@ -7,6 +7,7 @@ import { CartItem, useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { isEstablishmentCurrentlyOpen } from "@/lib/businessHours";
 
 type Establishment = Database["public"]["Tables"]["establishments"]["Row"];
 type Product = Database["public"]["Tables"]["products"]["Row"];
@@ -136,6 +137,10 @@ const Restaurant = () => {
 
   const handleConfirmAdd = () => {
     if (!selectedProduct || !id) return;
+    if (!canAcceptOrders()) {
+      toast.error("O estabelecimento está fechado e não está aceitando pedidos.");
+      return;
+    }
 
     // Check required options
     for (const group of productOptions) {
@@ -188,6 +193,10 @@ const Restaurant = () => {
 
   const handleAddItem = (product: Product) => {
     if (!id) return;
+    if (!canAcceptOrders()) {
+      toast.error("O estabelecimento está fechado e não está aceitando pedidos.");
+      return;
+    }
 
     // Check if there are items from a different establishment
     const differentEstablishment = items.length > 0 && items.some(item => item.establishmentId !== id);
@@ -210,21 +219,24 @@ const Restaurant = () => {
 
   const getCurrentDayStatus = () => {
     const hours = getOpeningHours();
-    if (!hours) return null;
-
     const days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
     const today = days[new Date().getDay()];
-    const todayHours = hours[today];
-
-    if (!todayHours || !todayHours.isOpen) {
-      return { isOpen: false, text: "Fechado hoje" };
-    }
+    const todayHours = hours?.[today];
+    const isOpen = isEstablishmentCurrentlyOpen(establishment?.is_open ?? false, hours);
 
     return {
-      isOpen: true,
-      text: `${todayHours.openTime} - ${todayHours.closeTime}`,
+      isOpen,
+      text: isOpen
+        ? todayHours?.isOpen ? `${todayHours.openTime} - ${todayHours.closeTime}` : "Aberto agora"
+        : todayHours?.isOpen ? `${todayHours.openTime} - ${todayHours.closeTime}` : "Fechado hoje",
     };
   };
+
+  const canAcceptOrders = () =>
+    !!establishment && (
+      isEstablishmentCurrentlyOpen(establishment.is_open, establishment.opening_hours)
+      || establishment.scheduled_orders_enabled
+    );
 
   const filteredProducts = selectedCategory
     ? products.filter((p: Product) => p.category_id === selectedCategory)
@@ -252,6 +264,7 @@ const Restaurant = () => {
 
   const currentStatus = getCurrentDayStatus();
   const openingHours = getOpeningHours();
+  const canAddItems = canAcceptOrders();
 
   return (
     <div className="min-h-screen bg-background">
@@ -390,6 +403,19 @@ const Restaurant = () => {
             </div>
           )}
 
+          {!currentStatus.isOpen && (
+            <p className="mt-3 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+              {establishment.scheduled_orders_enabled
+                ? "Fechado no momento. Você pode agendar seu pedido para o próximo horário de funcionamento."
+                : "Fechado no momento e não está aceitando pedidos."}
+            </p>
+          )}
+          {establishment.pickup_enabled && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Retirada no estabelecimento disponível
+            </p>
+          )}
+
           {/* Address */}
           {(establishment.address || establishment.neighborhood) && (
             <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
@@ -494,6 +520,8 @@ const Restaurant = () => {
                     variant="hero"
                     className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full"
                     onClick={() => handleAddItem(product)}
+                    disabled={!canAddItems}
+                    aria-label={canAddItems ? `Adicionar ${product.name}` : "Estabelecimento fechado"}
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
@@ -609,7 +637,7 @@ const Restaurant = () => {
               </div>
 
               <div className="p-4 bg-card border-t shrink-0">
-                <Button variant="hero" size="lg" className="w-full h-14 rounded-2xl text-lg font-bold" onClick={handleConfirmAdd}>
+                <Button variant="hero" size="lg" className="w-full h-14 rounded-2xl text-lg font-bold" onClick={handleConfirmAdd} disabled={!canAddItems}>
                   Adicionar • R$ {(Number(selectedProduct.price) + selectedOptions.reduce((sum, opt) => sum + Number(opt.price), 0)).toFixed(2).replace(".", ",")}
                 </Button>
               </div>

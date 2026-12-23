@@ -114,8 +114,10 @@ const Profile = () => {
       
       const now = new Date().getTime();
       const updatedData = await Promise.all((data || []).map(async (order) => {
-        const created = new Date(order.created_at).getTime();
-        const diff = Math.floor((now - created) / 1000 / 60);
+        const dueAt = order.scheduled_at
+          ? new Date(order.scheduled_at).getTime()
+          : new Date(order.created_at).getTime();
+        const diff = Math.floor((now - dueAt) / 1000 / 60);
 
         if (order.status === 'pending' && diff >= 30) {
           console.log(`Profile Page: Auto-cancelling order ${order.id}`);

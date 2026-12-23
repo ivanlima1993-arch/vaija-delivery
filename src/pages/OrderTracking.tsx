@@ -96,15 +96,17 @@ const OrderTracking = () => {
     // Timer to update elapsed time every minute
     const timer = setInterval(() => {
       if (order?.created_at) {
-        const created = new Date(order.created_at).getTime();
+        const dueAt = order.scheduled_at
+          ? new Date(order.scheduled_at).getTime()
+          : new Date(order.created_at).getTime();
         const now = new Date().getTime();
-        const diff = Math.floor((now - created) / 1000 / 60);
-        setElapsedMinutes(diff);
+        const diff = Math.floor((now - dueAt) / 1000 / 60);
+        setElapsedMinutes(Math.max(0, diff));
       }
     }, 10000); // Check every 10 seconds for more precision
 
     return () => clearInterval(timer);
-  }, [orderId, user, authLoading, order?.created_at]);
+  }, [orderId, user, authLoading, order?.created_at, order?.scheduled_at]);
 
   // Logic for auto-cancellation after 30 minutes
   useEffect(() => {
@@ -283,9 +285,16 @@ const OrderTracking = () => {
     );
   }
 
-  const currentStatusIndex = statusOrder.indexOf(order.status);
-  const isDelivering = order.status === "out_for_delivery";
+  const isPickupOrder = order.fulfillment_type === "pickup";
+  const orderStatusFlow = isPickupOrder
+    ? (["pending", "confirmed", "preparing", "ready", "delivered"] as OrderStatus[])
+    : statusOrder;
+  const currentStatusIndex = orderStatusFlow.indexOf(order.status);
+  const isDelivering = !isPickupOrder && order.status === "out_for_delivery";
   const isDelivered = order.status === "delivered";
+  const currentStatusLabel = order.status === "ready" && isPickupOrder
+    ? "Pronto para retirada"
+    : statusConfig[order.status]?.label;
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -302,6 +311,11 @@ const OrderTracking = () => {
             <p className="text-xs text-muted-foreground">
               {new Date(order.created_at).toLocaleDateString("pt-BR")}
             </p>
+            {order.scheduled_at && (
+              <p className="text-xs font-medium text-primary">
+                Agendado para {new Date(order.scheduled_at).toLocaleString("pt-BR")}
+              </p>
+            )}
           </div>
 
           {/* Notification Toggle */}
@@ -322,7 +336,7 @@ const OrderTracking = () => {
           )}
 
           <Badge className={statusConfig[order.status]?.color}>
-            {statusConfig[order.status]?.label}
+            {currentStatusLabel}
           </Badge>
         </div>
       </header>
@@ -377,11 +391,14 @@ const OrderTracking = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {statusOrder.slice(0, -1).map((status, index) => {
+                {orderStatusFlow.slice(0, -1).map((status, index) => {
                   const isCompleted = index <= currentStatusIndex;
                   const isCurrent = index === currentStatusIndex;
                   const config = statusConfig[status];
                   const Icon = config.icon;
+                  const statusLabel = status === "ready" && isPickupOrder
+                    ? "Pronto para retirada"
+                    : config.label;
 
                   return (
                     <div key={status} className="flex items-center gap-4">
@@ -396,7 +413,7 @@ const OrderTracking = () => {
                       </div>
                       <div className="flex-1">
                         <p className={`font-bold ${isCompleted ? "text-gray-900" : "text-gray-400"}`}>
-                          {config.label}
+                          {statusLabel}
                         </p>
                         {isCurrent && (
                           <p className="text-xs text-primary animate-pulse">Em andamento...</p>
@@ -582,7 +599,7 @@ const OrderTracking = () => {
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2 text-gray-900">
                 <MapPin className="w-4 h-4" />
-                Endereço de Entrega
+                {isPickupOrder ? "Endereço para retirada" : "Endereço de Entrega"}
               </CardTitle>
             </CardHeader>
             <CardContent>

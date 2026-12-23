@@ -199,7 +199,8 @@ const EstablishmentDashboard = () => {
           <div class="section">
             <p><strong>Cliente:</strong> ${order.customer_name}</p>
             <p><strong>Telefone:</strong> ${order.customer_phone}</p>
-            <p><strong>Endereço:</strong> ${order.delivery_address}</p>
+            <p><strong>${order.fulfillment_type === "pickup" ? "Retirada no local" : "Endereço de entrega"}:</strong> ${order.delivery_address}</p>
+            ${order.scheduled_at ? `<p><strong>Agendado para:</strong> ${new Date(order.scheduled_at).toLocaleString("pt-BR")}</p>` : ""}
           </div>
 
           <div class="section">
@@ -629,7 +630,15 @@ const EstablishmentDashboard = () => {
                         <p className="text-sm text-muted-foreground">
                           {order.customer_name}
                         </p>
-                        <div className="flex items-center gap-2 mt-1">
+                        <div className="flex items-center gap-2 mt-1 flex-wrap">
+                          <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                            {order.fulfillment_type === "pickup" ? "Retirada" : "Entrega"}
+                          </Badge>
+                          {order.scheduled_at && (
+                            <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                              Agendado: {new Date(order.scheduled_at).toLocaleString("pt-BR")}
+                            </Badge>
+                          )}
                           <Badge variant="secondary" className="px-1.5 py-0 text-[10px] flex gap-1 items-center bg-muted/50">
                             {order.payment_method === 'pix' || order.payment_method === 'credit_card' ? (
                               <CreditCard className="w-2.5 h-2.5" />

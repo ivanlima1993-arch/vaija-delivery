@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Plus, Minus, Trash2, Clock, Bike, Loader2, QrCode } from "lucide-react";
+import { ArrowLeft, Plus, Minus, Trash2, Clock, Bike, Loader2, QrCode, Store, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
@@ -13,6 +13,36 @@ import AsaasPixModal from "@/components/cart/AsaasPixModal";
 import AsaasCreditCardModal, { type CardData } from "@/components/cart/AsaasCreditCardModal";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { isEstablishmentCurrentlyOpen, isWithinOpeningHours } from "@/lib/businessHours";
+import type { Database } from "@/integrations/supabase/types";
+
+type CheckoutEstablishment = Pick<
+  Database["public"]["Tables"]["establishments"]["Row"],
+  | "id"
+  | "name"
+  | "address"
+  | "neighborhood"
+  | "city"
+  | "city_id"
+  | "is_open"
+  | "opening_hours"
+  | "pickup_enabled"
+  | "scheduled_orders_enabled"
+>;
+
+const fetchCheckoutEstablishment = async (id: string) => {
+  const { data, error } = await supabase
+    .from("establishments")
+    .select("id, name, address, neighborhood, city, city_id, is_open, opening_hours, pickup_enabled, scheduled_orders_enabled")
+    .eq("id", id)
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+const formatDateTimeLocal = (date: Date) =>
+  new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 interface Coupon {
   id: string;
@@ -36,6 +66,11 @@ interface Promotion {
 const Cart = () => {
   const { items, updateQuantity, removeItem, total, clearCart, establishmentId } = useCart();
   const [selectedPayment, setSelectedPayment] = useState("pix");
+  const [fulfillmentType, setFulfillmentType] = useState<"delivery" | "pickup">("delivery");
+  const [scheduleMode, setScheduleMode] = useState(false);
+  const [scheduledAt, setScheduledAt] = useState("");
+  const [checkoutEstablishment, setCheckoutEstablishment] = useState<CheckoutEstablishment | null>(null);
+  const [checkoutEstablishmentLoading, setCheckoutEstablishmentLoading] = useState(true);
   const [cashChangeNeeded, setCashChangeNeeded] = useState(false);
   const [cashReceived, setCashReceived] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddress | null>(null);
@@ -49,7 +84,7 @@ const Cart = () => {
   const [currentOrderId, setCurrentOrderId] = useState<string | null>(null);
   const [cpf, setCpf] = useState("");
   const [userProfileLoading, setUserProfileLoading] = useState(false);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const deliveryFee = deliveryAddress?.deliveryFee ?? 0;
@@ -64,21 +99,59 @@ const Cart = () => {
 
   const { discount: promotionDiscount, freeDelivery } = getPromotionDiscount();
   const totalDiscount = couponDiscount + promotionDiscount;
-  const finalDeliveryFee = freeDelivery ? 0 : deliveryFee;
+  const finalDeliveryFee = fulfillmentType === "pickup" || freeDelivery ? 0 : deliveryFee;
   const finalTotal = Math.max(0, total - totalDiscount) + finalDeliveryFee;
   const cashReceivedAmount = Number(cashReceived.replace(",", "."));
   const cashChange = cashReceivedAmount - finalTotal;
 
   const isOnlinePayment = selectedPayment === "pix" || selectedPayment === "credit_card";
+  const storeIsOpen = checkoutEstablishment
+    ? isEstablishmentCurrentlyOpen(checkoutEstablishment.is_open, checkoutEstablishment.opening_hours)
+    : false;
+  const isScheduledOrder = !!checkoutEstablishment && (
+    !storeIsOpen || (checkoutEstablishment.scheduled_orders_enabled && scheduleMode)
+  );
+  const minimumScheduledAt = formatDateTimeLocal(new Date());
 
-  const createOrder = async (paymentStatus: string = "pending") => {
+  useEffect(() => {
+    let active = true;
+
+    if (!establishmentId) {
+      setCheckoutEstablishment(null);
+      setCheckoutEstablishmentLoading(false);
+      return () => { active = false; };
+    }
+
+    setCheckoutEstablishmentLoading(true);
+    fetchCheckoutEstablishment(establishmentId)
+      .then((data) => {
+        if (active) setCheckoutEstablishment(data);
+      })
+      .catch((error) => {
+        console.error("Erro ao verificar o estabelecimento:", error);
+        if (active) setCheckoutEstablishment(null);
+      })
+      .finally(() => {
+        if (active) setCheckoutEstablishmentLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [establishmentId]);
+
+  const createOrder = async (
+    paymentStatus: string,
+    store: CheckoutEstablishment,
+    scheduledFor: string | null,
+  ) => {
     const { data: profile } = await supabase
       .from("profiles")
       .select("full_name, phone")
       .eq("user_id", user!.id)
       .single();
 
-    const fullAddress = `${deliveryAddress!.street}, ${deliveryAddress!.number}${deliveryAddress!.complement ? ` - ${deliveryAddress!.complement}` : ""}, ${deliveryAddress!.neighborhoodName}, ${deliveryAddress!.cityName}`;
+    const fullAddress = fulfillmentType === "pickup"
+      ? `Retirada no estabelecimento - ${[store.address, store.neighborhood, store.city].filter(Boolean).join(", ")}`
+      : `${deliveryAddress!.street}, ${deliveryAddress!.number}${deliveryAddress!.complement ? ` - ${deliveryAddress!.complement}` : ""}, ${deliveryAddress!.neighborhoodName}, ${deliveryAddress!.cityName}`;
 
     const { data: order, error: orderError } = await supabase
       .from("orders")
@@ -88,12 +161,14 @@ const Cart = () => {
         customer_phone: profile?.phone || "",
         establishment_id: establishmentId!,
         delivery_address: fullAddress,
-        delivery_latitude: deliveryAddress!.coordinates?.latitude || null,
-        delivery_longitude: deliveryAddress!.coordinates?.longitude || null,
+        delivery_latitude: fulfillmentType === "delivery" ? deliveryAddress!.coordinates?.latitude || null : null,
+        delivery_longitude: fulfillmentType === "delivery" ? deliveryAddress!.coordinates?.longitude || null : null,
         subtotal: total,
         delivery_fee: finalDeliveryFee,
         discount: totalDiscount,
         total: finalTotal,
+        fulfillment_type: fulfillmentType,
+        scheduled_at: scheduledFor,
         payment_method: selectedPayment as "pix" | "credit_card" | "debit_card" | "cash" | "wallet" | "pix_on_delivery",
         notes: selectedPayment === "cash" && cashChangeNeeded
           ? `Troco para R$ ${cashReceivedAmount.toFixed(2).replace(".", ",")} (troco: R$ ${cashChange.toFixed(2).replace(".", ",")})`
@@ -144,10 +219,7 @@ const Cart = () => {
   };
 
   const handleCheckout = async () => {
-    if (!deliveryAddress) {
-      toast.error("Selecione um endereço de entrega");
-      return;
-    }
+    if (authLoading) return;
     if (!user) {
       toast.error("Faça login para finalizar o pedido");
       navigate("/auth");
@@ -155,6 +227,11 @@ const Cart = () => {
     }
     if (!establishmentId) {
       toast.error("Erro ao identificar o estabelecimento");
+      return;
+    }
+
+    if (fulfillmentType === "delivery" && !deliveryAddress) {
+      toast.error("Selecione um endereço de entrega");
       return;
     }
 
@@ -179,12 +256,44 @@ const Cart = () => {
       return;
     }
 
-    setIsSubmitting(true);
-
     try {
+      setIsSubmitting(true);
+      const store = await fetchCheckoutEstablishment(establishmentId);
+      setCheckoutEstablishment(store);
+
+      if (fulfillmentType === "pickup" && !store.pickup_enabled) {
+        toast.error("A retirada não está disponível neste estabelecimento.");
+        return;
+      }
+
+      const openNow = isEstablishmentCurrentlyOpen(store.is_open, store.opening_hours);
+      const shouldSchedule = !openNow || (store.scheduled_orders_enabled && scheduleMode);
+      if (!openNow && !store.scheduled_orders_enabled) {
+        toast.error("O estabelecimento está fechado e não está aceitando pedidos.");
+        return;
+      }
+
+      let scheduledFor: string | null = null;
+      if (shouldSchedule) {
+        const requestedTime = scheduledAt ? new Date(scheduledAt) : null;
+        if (!store.scheduled_orders_enabled) {
+          toast.error("O estabelecimento não aceita pedidos agendados.");
+          return;
+        }
+        if (!requestedTime || !Number.isFinite(requestedTime.getTime()) || requestedTime <= new Date()) {
+          toast.error("Escolha uma data e horário futuros para o pedido.");
+          return;
+        }
+        if (!isWithinOpeningHours(requestedTime, store.opening_hours)) {
+          toast.error("Escolha um horário dentro do funcionamento do estabelecimento.");
+          return;
+        }
+        scheduledFor = requestedTime.toISOString();
+      }
+
       if (selectedPayment === "pix") {
         // Create order first with pending payment
-        const order = await createOrder("awaiting_payment");
+        const order = await createOrder("awaiting_payment", store, scheduledFor);
         setCurrentOrderId(order.id);
 
         // Create PIX payment via Asaas
@@ -207,12 +316,12 @@ const Cart = () => {
         setPixModalOpen(true);
       } else if (selectedPayment === "credit_card") {
         // Show credit card form
-        const order = await createOrder("awaiting_payment");
+        const order = await createOrder("awaiting_payment", store, scheduledFor);
         setCurrentOrderId(order.id);
         setCreditCardModalOpen(true);
       } else if (selectedPayment === "wallet") {
         // Create the order as pending and atomically debit through a trusted database function.
-        const order = await createOrder("pending");
+        const order = await createOrder("pending", store, scheduledFor);
         const { error: paymentError } = await supabase.rpc("pay_order_with_wallet", {
           p_order_id: order.id,
           p_amount: finalTotal,
@@ -225,7 +334,7 @@ const Cart = () => {
         navigate(`/pedido/${order.id}`);
       } else {
         // Offline payment
-        const order = await createOrder("pending");
+        const order = await createOrder("pending", store, scheduledFor);
         toast.success("Pedido realizado com sucesso! 🎉", {
           description: "Você receberá atualizações sobre seu pedido.",
         });
@@ -334,16 +443,119 @@ const Cart = () => {
       </header>
 
       <div className="container py-6 space-y-6 text-card-foreground">
-        <DeliveryAddressSelector
-          selectedAddress={deliveryAddress}
-          onAddressChange={setDeliveryAddress}
-          registeredAddress={user?.user_metadata?.delivery_address}
-          registeredUserId={user?.id ?? null}
-        />
+        {checkoutEstablishment && (
+          <div className="bg-card rounded-xl shadow-soft p-4 space-y-3">
+            <h2 className="font-display font-bold">Como deseja receber?</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button
+                type="button"
+                variant={fulfillmentType === "delivery" ? "default" : "outline"}
+                onClick={() => setFulfillmentType("delivery")}
+              >
+                <Bike className="w-4 h-4 mr-2" />
+                Entrega
+              </Button>
+              {checkoutEstablishment.pickup_enabled && (
+                <Button
+                  type="button"
+                  variant={fulfillmentType === "pickup" ? "default" : "outline"}
+                  onClick={() => setFulfillmentType("pickup")}
+                >
+                  <Store className="w-4 h-4 mr-2" />
+                  Retirada na loja
+                </Button>
+              )}
+            </div>
+            {fulfillmentType === "pickup" && (
+              <p className="text-sm text-muted-foreground">
+                Retire seu pedido em {[
+                  checkoutEstablishment.address,
+                  checkoutEstablishment.neighborhood,
+                  checkoutEstablishment.city,
+                ].filter(Boolean).join(", ")}.
+              </p>
+            )}
+          </div>
+        )}
+
+        {fulfillmentType === "delivery" && (
+          <DeliveryAddressSelector
+            selectedAddress={deliveryAddress}
+            onAddressChange={setDeliveryAddress}
+            registeredAddress={user?.user_metadata?.delivery_address}
+            registeredUserId={user?.id ?? null}
+          />
+        )}
+
+        {checkoutEstablishment && !storeIsOpen && (
+          <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm">
+            <p className="font-semibold text-destructive">Estabelecimento fechado no momento.</p>
+            <p className="mt-1 text-muted-foreground">
+              {checkoutEstablishment.scheduled_orders_enabled
+                ? "Agende entrega ou retirada para um horário de funcionamento."
+                : "O estabelecimento não está aceitando pedidos agora."}
+            </p>
+          </div>
+        )}
+
+        {checkoutEstablishment?.scheduled_orders_enabled && storeIsOpen && (
+          <div className="bg-card rounded-xl shadow-soft p-4 space-y-3">
+            <h2 className="font-display font-bold">Quando deseja receber?</h2>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                variant={!scheduleMode ? "default" : "outline"}
+                onClick={() => {
+                  setScheduleMode(false);
+                  setScheduledAt("");
+                }}
+              >
+                Assim que possível
+              </Button>
+              <Button
+                type="button"
+                variant={scheduleMode ? "default" : "outline"}
+                onClick={() => setScheduleMode(true)}
+              >
+                <Calendar className="w-4 h-4 mr-2" />
+                Agendar
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {checkoutEstablishment?.scheduled_orders_enabled && isScheduledOrder && (
+          <div className="bg-card rounded-xl shadow-soft p-4 space-y-3">
+            <label htmlFor="scheduled-at" className="font-display font-bold">
+              {fulfillmentType === "pickup" ? "Data e horário da retirada" : "Data e horário da entrega"}
+            </label>
+            <input
+              id="scheduled-at"
+              type="datetime-local"
+              min={minimumScheduledAt}
+              value={scheduledAt}
+              onChange={(event) => setScheduledAt(event.target.value)}
+              className="w-full h-12 px-4 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+            <p className="text-xs text-muted-foreground">
+              O horário escolhido deve estar dentro do horário de funcionamento da loja.
+            </p>
+            {scheduledAt
+              && Number.isFinite(new Date(scheduledAt).getTime())
+              && !isWithinOpeningHours(new Date(scheduledAt), checkoutEstablishment.opening_hours) && (
+                <p className="text-sm text-destructive">
+                  Esse horário está fora do funcionamento do estabelecimento.
+                </p>
+              )}
+          </div>
+        )}
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="flex items-center gap-3 p-4 bg-accent/50 rounded-xl">
           <Clock className="w-5 h-5 text-accent-foreground" />
-          <p className="text-sm text-accent-foreground">Tempo estimado: <span className="font-semibold">25-35 min</span></p>
+          <p className="text-sm text-accent-foreground">
+            {fulfillmentType === "pickup" ? "Tempo estimado de preparo: " : "Tempo estimado: "}
+            <span className="font-semibold">25-35 min</span>
+          </p>
         </motion.div>
 
         {/* Cart Items */}
@@ -395,7 +607,7 @@ const Cart = () => {
         </motion.div>
 
         <RegionalPromotions
-          cityId={deliveryAddress?.cityId}
+          cityId={deliveryAddress?.cityId ?? checkoutEstablishment?.city_id ?? undefined}
           neighborhoodId={deliveryAddress?.neighborhoodId}
           establishmentId={establishmentId}
           subtotal={total}
@@ -403,7 +615,7 @@ const Cart = () => {
         />
         <CouponInput
           subtotal={total}
-          cityId={deliveryAddress?.cityId}
+          cityId={deliveryAddress?.cityId ?? checkoutEstablishment?.city_id ?? undefined}
           neighborhoodId={deliveryAddress?.neighborhoodId}
           establishmentId={establishmentId}
           appliedCoupon={appliedCoupon}
@@ -530,19 +742,23 @@ const Cart = () => {
           )}
           <div className="flex justify-between text-sm">
             <div className="flex items-center gap-2 text-muted-foreground">
-              <span>Taxa de entrega</span>
-              {deliveryAddress?.distanceKm && (
+              <span>{fulfillmentType === "pickup" ? "Retirada no local" : "Taxa de entrega"}</span>
+              {fulfillmentType === "delivery" && deliveryAddress?.distanceKm && (
                 <span className="text-xs bg-muted px-2 py-0.5 rounded-full">{deliveryAddress.distanceKm.toFixed(1)} km</span>
               )}
             </div>
             <span className={finalDeliveryFee === 0 ? "text-success" : ""}>
-              {deliveryAddress ? (finalDeliveryFee === 0 ? (freeDelivery ? "Grátis (promoção)" : "Grátis") : `R$ ${finalDeliveryFee.toFixed(2).replace(".", ",")}`) : "Selecione o endereço"}
+              {fulfillmentType === "pickup"
+                ? "Sem taxa"
+                : deliveryAddress
+                  ? (finalDeliveryFee === 0 ? (freeDelivery ? "Grátis (promoção)" : "Grátis") : `R$ ${finalDeliveryFee.toFixed(2).replace(".", ",")}`)
+                  : "Selecione o endereço"}
             </span>
           </div>
           {totalDiscount > 0 && (
             <div className="flex justify-between text-sm font-medium text-success bg-success/10 -mx-4 px-4 py-2">
               <span>Você está economizando</span>
-              <span>R$ {(totalDiscount + (freeDelivery ? deliveryFee : 0)).toFixed(2).replace(".", ",")}</span>
+              <span>R$ {(totalDiscount + (fulfillmentType === "delivery" && freeDelivery ? deliveryFee : 0)).toFixed(2).replace(".", ",")}</span>
             </div>
           )}
           <div className="border-t border-border pt-3 flex justify-between">
@@ -555,13 +771,37 @@ const Cart = () => {
       {/* Checkout Footer */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-card/95 backdrop-blur-lg border-t border-border">
         <div className="container">
-          <Button variant="hero" size="lg" className="w-full" onClick={handleCheckout} disabled={!deliveryAddress || isSubmitting}>
-            {isSubmitting ? (
-              <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Finalizando...</>
-            ) : (
-              `Finalizar pedido • R$ ${finalTotal.toFixed(2).replace(".", ",")}`
-            )}
-          </Button>
+          {authLoading ? (
+            <Button variant="hero" size="lg" className="w-full" disabled>
+              Verificando login...
+            </Button>
+          ) : !user ? (
+            <Link to="/auth">
+              <Button variant="hero" size="lg" className="w-full">
+                Entre para finalizar seu pedido
+              </Button>
+            </Link>
+          ) : (
+            <Button
+              variant="hero"
+              size="lg"
+              className="w-full"
+              onClick={handleCheckout}
+              disabled={
+                checkoutEstablishmentLoading
+                || !checkoutEstablishment
+                || isSubmitting
+                || (fulfillmentType === "delivery" && !deliveryAddress)
+                || (!storeIsOpen && !checkoutEstablishment.scheduled_orders_enabled)
+              }
+            >
+              {isSubmitting ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Finalizando...</>
+              ) : (
+                `Finalizar pedido • R$ ${finalTotal.toFixed(2).replace(".", ",")}`
+              )}
+            </Button>
+          )}
         </div>
       </div>
 

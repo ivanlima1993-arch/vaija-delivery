@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import EstablishmentSidebar from "@/components/establishment/EstablishmentSidebar";
-import { Store, MapPin, Clock, DollarSign, Phone, Save, Menu as MenuIcon } from "lucide-react";
+import { Store, MapPin, Clock, DollarSign, Phone, Save, Menu as MenuIcon, Calendar } from "lucide-react";
 import OpeningHoursEditor, { 
   OpeningHours, 
   defaultOpeningHours 
@@ -40,6 +40,8 @@ const EstablishmentSettings = () => {
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [cities, setCities] = useState<City[]>([]);
   const [selectedCityId, setSelectedCityId] = useState<string>("");
+  const [pickupEnabled, setPickupEnabled] = useState(false);
+  const [scheduledOrdersEnabled, setScheduledOrdersEnabled] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -107,6 +109,8 @@ const EstablishmentSettings = () => {
           is_open: data.is_open || false,
         });
         setSelectedCityId(data.city_id || "");
+        setPickupEnabled(data.pickup_enabled);
+        setScheduledOrdersEnabled(data.scheduled_orders_enabled);
         setLogoUrl(data.logo_url || null);
         setCoverUrl(data.cover_url || null);
         
@@ -147,6 +151,8 @@ const EstablishmentSettings = () => {
           cover_url: coverUrl,
           is_open: formData.is_open,
           opening_hours: JSON.parse(JSON.stringify(openingHours)) as Json,
+          pickup_enabled: pickupEnabled,
+          scheduled_orders_enabled: scheduledOrdersEnabled,
         })
         .eq("id", establishment.id);
 
@@ -325,6 +331,41 @@ const EstablishmentSettings = () => {
           </CardHeader>
           <CardContent>
             <OpeningHoursEditor value={openingHours} onChange={setOpeningHours} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Store className="w-5 h-5" />
+              Retirada e agendamento
+            </CardTitle>
+            <CardDescription>
+              Escolha quais opções estarão disponíveis para seus clientes
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label className="text-base font-medium">Retirada no estabelecimento</Label>
+                <p className="text-sm text-muted-foreground">
+                  Permite que o cliente retire o pedido diretamente na loja
+                </p>
+              </div>
+              <Switch checked={pickupEnabled} onCheckedChange={setPickupEnabled} />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label className="text-base font-medium flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  Aceitar pedidos agendados
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  Permite agendar entrega ou retirada dentro do horário de funcionamento
+                </p>
+              </div>
+              <Switch checked={scheduledOrdersEnabled} onCheckedChange={setScheduledOrdersEnabled} />
+            </div>
           </CardContent>
         </Card>
 

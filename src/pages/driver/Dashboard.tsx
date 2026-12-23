@@ -183,6 +183,7 @@ const DriverDashboard = () => {
         .from("orders")
         .select("*")
         .eq("status", "ready")
+        .eq("fulfillment_type", "delivery")
         .is("driver_id", null)
         .order("created_at", { ascending: true })
         .limit(5);

@@ -449,6 +449,7 @@ export type Database = {
           id: string
           is_approved: boolean | null
           is_open: boolean | null
+          pickup_enabled: boolean
           latitude: number | null
           logo_url: string | null
           longitude: number | null
@@ -461,6 +462,7 @@ export type Database = {
           owner_id: string
           phone: string | null
           rating: number | null
+          scheduled_orders_enabled: boolean
           total_reviews: number | null
           updated_at: string
           whatsapp_chatbot_enabled: boolean | null
@@ -483,6 +485,7 @@ export type Database = {
           id?: string
           is_approved?: boolean | null
           is_open?: boolean | null
+          pickup_enabled?: boolean
           latitude?: number | null
           logo_url?: string | null
           longitude?: number | null
@@ -495,6 +498,7 @@ export type Database = {
           owner_id: string
           phone?: string | null
           rating?: number | null
+          scheduled_orders_enabled?: boolean
           total_reviews?: number | null
           updated_at?: string
           whatsapp_chatbot_enabled?: boolean | null
@@ -517,6 +521,7 @@ export type Database = {
           id?: string
           is_approved?: boolean | null
           is_open?: boolean | null
+          pickup_enabled?: boolean
           latitude?: number | null
           logo_url?: string | null
           longitude?: number | null
@@ -529,6 +534,7 @@ export type Database = {
           owner_id?: string
           phone?: string | null
           rating?: number | null
+          scheduled_orders_enabled?: boolean
           total_reviews?: number | null
           updated_at?: string
           whatsapp_chatbot_enabled?: boolean | null
@@ -659,6 +665,7 @@ export type Database = {
           driver_id: string | null
           establishment_id: string
           estimated_delivery_time: string | null
+          fulfillment_type: string
           id: string
           notes: string | null
           order_number: number
@@ -668,6 +675,7 @@ export type Database = {
           preparing_at: string | null
           ready_at: string | null
           status: Database["public"]["Enums"]["order_status"]
+          scheduled_at: string | null
           subtotal: number
           total: number
           updated_at: string
@@ -690,6 +698,7 @@ export type Database = {
           driver_id?: string | null
           establishment_id: string
           estimated_delivery_time?: string | null
+          fulfillment_type?: string
           id?: string
           notes?: string | null
           order_number?: number
@@ -699,6 +708,7 @@ export type Database = {
           preparing_at?: string | null
           ready_at?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          scheduled_at?: string | null
           subtotal: number
           total: number
           updated_at?: string
@@ -721,6 +731,7 @@ export type Database = {
           driver_id?: string | null
           establishment_id?: string
           estimated_delivery_time?: string | null
+          fulfillment_type?: string
           id?: string
           notes?: string | null
           order_number?: number
@@ -730,6 +741,7 @@ export type Database = {
           preparing_at?: string | null
           ready_at?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          scheduled_at?: string | null
           subtotal?: number
           total?: number
           updated_at?: string

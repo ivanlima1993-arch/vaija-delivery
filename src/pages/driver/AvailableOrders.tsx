@@ -78,6 +78,7 @@ const AvailableOrders = () => {
         .from("orders")
         .select("*, establishments(name, address)")
         .eq("status", "ready")
+        .eq("fulfillment_type", "delivery")
         .is("driver_id", null)
         .order("created_at", { ascending: true });
 
