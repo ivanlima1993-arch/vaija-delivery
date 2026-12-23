@@ -7,6 +7,7 @@ const ICON_MAP: Record<string, typeof QrCode> = {
   pix: QrCode,
   credit_card: CreditCard,
   debit_card: CreditCard,
+  pix_on_delivery: QrCode,
   cash: Banknote,
   wallet: Wallet,
 };

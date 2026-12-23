@@ -36,6 +36,8 @@ interface Promotion {
 const Cart = () => {
   const { items, updateQuantity, removeItem, total, clearCart, establishmentId } = useCart();
   const [selectedPayment, setSelectedPayment] = useState("pix");
+  const [cashChangeNeeded, setCashChangeNeeded] = useState(false);
+  const [cashReceived, setCashReceived] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddress | null>(null);
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [appliedPromotion, setAppliedPromotion] = useState<Promotion | null>(null);
@@ -64,6 +66,8 @@ const Cart = () => {
   const totalDiscount = couponDiscount + promotionDiscount;
   const finalDeliveryFee = freeDelivery ? 0 : deliveryFee;
   const finalTotal = Math.max(0, total - totalDiscount) + finalDeliveryFee;
+  const cashReceivedAmount = Number(cashReceived.replace(",", "."));
+  const cashChange = cashReceivedAmount - finalTotal;
 
   const isOnlinePayment = selectedPayment === "pix" || selectedPayment === "credit_card";
 
@@ -90,7 +94,10 @@ const Cart = () => {
         delivery_fee: finalDeliveryFee,
         discount: totalDiscount,
         total: finalTotal,
-        payment_method: selectedPayment as "pix" | "credit_card" | "debit_card" | "cash" | "wallet",
+        payment_method: selectedPayment as "pix" | "credit_card" | "debit_card" | "cash" | "wallet" | "pix_on_delivery",
+        notes: selectedPayment === "cash" && cashChangeNeeded
+          ? `Troco para R$ ${cashReceivedAmount.toFixed(2).replace(".", ",")} (troco: R$ ${cashChange.toFixed(2).replace(".", ",")})`
+          : null,
         status: "pending",
         payment_status: paymentStatus,
       })
@@ -156,6 +163,17 @@ const Cart = () => {
       return;
     }
 
+    if (selectedPayment === "cash" && cashChangeNeeded) {
+      if (!Number.isFinite(cashReceivedAmount) || cashReceivedAmount <= 0) {
+        toast.error("Informe o valor para o qual precisa de troco");
+        return;
+      }
+      if (cashReceivedAmount < finalTotal) {
+        toast.error("O valor informado precisa ser igual ou maior que o total do pedido");
+        return;
+      }
+    }
+
     if (isOnlinePayment && (!cpf || cpf.length < 11)) {
       toast.error("CPF/CNPJ é obrigatório para pagamentos online");
       return;
@@ -206,7 +224,7 @@ const Cart = () => {
         clearCart();
         navigate(`/pedido/${order.id}`);
       } else {
-        // Cash/debit - offline payment
+        // Offline payment
         const order = await createOrder("pending");
         toast.success("Pedido realizado com sucesso! 🎉", {
           description: "Você receberá atualizações sobre seu pedido.",
@@ -396,9 +414,73 @@ const Cart = () => {
         <PaymentMethodSelector
           establishmentId={establishmentId}
           selectedPayment={selectedPayment}
-          onSelect={setSelectedPayment}
+          onSelect={(method) => {
+            setSelectedPayment(method);
+            if (method !== "cash") {
+              setCashChangeNeeded(false);
+              setCashReceived("");
+            }
+          }}
           userBalance={userBalance}
         />
+
+        {selectedPayment === "cash" && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-card rounded-xl shadow-soft p-4 space-y-4"
+          >
+            <h2 className="font-display font-bold">Vai precisar de troco?</h2>
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                variant={!cashChangeNeeded ? "default" : "outline"}
+                onClick={() => {
+                  setCashChangeNeeded(false);
+                  setCashReceived("");
+                }}
+              >
+                Não
+              </Button>
+              <Button
+                type="button"
+                variant={cashChangeNeeded ? "default" : "outline"}
+                onClick={() => setCashChangeNeeded(true)}
+              >
+                Sim
+              </Button>
+            </div>
+            {cashChangeNeeded && (
+              <div className="space-y-2">
+                <label htmlFor="cash-received" className="text-sm font-medium">
+                  Troco para quanto?
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Total do pedido: R$ {finalTotal.toFixed(2).replace(".", ",")}
+                </p>
+                <input
+                  id="cash-received"
+                  type="text"
+                  inputMode="decimal"
+                  value={cashReceived}
+                  onChange={(event) => setCashReceived(event.target.value)}
+                  placeholder="Ex.: 50,00"
+                  className="w-full h-12 px-4 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+                {cashReceived !== "" && cashReceivedAmount >= finalTotal && (
+                  <p className="text-sm font-medium text-primary">
+                    Troco: R$ {cashChange.toFixed(2).replace(".", ",")}
+                  </p>
+                )}
+                {cashReceived !== "" && cashReceivedAmount < finalTotal && (
+                  <p className="text-sm text-destructive">
+                    O valor precisa ser igual ou maior que o total do pedido.
+                  </p>
+                )}
+              </div>
+            )}
+          </motion.div>
+        )}
 
         {/* CPF/CNPJ for Online Payment */}
         {isOnlinePayment && (

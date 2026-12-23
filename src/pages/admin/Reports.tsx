@@ -174,8 +174,9 @@ const AdminReports = () => {
         
         const paymentLabels: Record<string, string> = {
           pix: "PIX",
+          pix_on_delivery: "PIX na Entrega",
           credit_card: "Cartão Crédito",
-          debit_card: "Cartão Débito",
+          debit_card: "Cartão na Entrega",
           cash: "Dinheiro",
         };
         

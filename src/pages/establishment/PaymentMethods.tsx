@@ -10,7 +10,8 @@ import { toast } from "sonner";
 const DEFAULT_METHODS = [
   { key: "pix", icon: QrCode, name: "PIX", description: "Pagamento instantâneo" },
   { key: "credit_card", icon: CreditCard, name: "Cartão de Crédito", description: "Visa, Mastercard, Elo" },
-  { key: "debit_card", icon: CreditCard, name: "Cartão de Débito", description: "Todas as bandeiras" },
+  { key: "debit_card", icon: CreditCard, name: "Cartão na Entrega", description: "Pagamento na entrega; necessário levar maquininha" },
+  { key: "pix_on_delivery", icon: QrCode, name: "PIX na Entrega", description: "Pagamento via PIX ao entregador" },
   { key: "cash", icon: Banknote, name: "Dinheiro", description: "Pagamento na entrega" },
   { key: "wallet", icon: Wallet, name: "Carteira Digital", description: "PicPay, Mercado Pago" },
 ];

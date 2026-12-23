@@ -637,6 +637,7 @@ const EstablishmentDashboard = () => {
                               <Wallet className="w-2.5 h-2.5" />
                             )}
                             {order.payment_method === 'pix' ? 'PIX' :
+                              order.payment_method === 'pix_on_delivery' ? 'PIX Entrega' :
                               order.payment_method === 'credit_card' ? 'C. Online' :
                                 order.payment_method === 'cash' ? 'Dinheiro' : 'Cartão Entrega'}
                           </Badge>

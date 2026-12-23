@@ -2033,7 +2033,7 @@ export type Database = {
       | "out_for_delivery"
       | "delivered"
       | "cancelled"
-      payment_method: "pix" | "credit_card" | "debit_card" | "cash" | "wallet"
+      payment_method: "pix" | "credit_card" | "debit_card" | "cash" | "wallet" | "pix_on_delivery"
       real_estate_status: "available" | "reserved" | "sold" | "rented"
       real_estate_transaction_type: "sale" | "rent"
       service_request_status: "pending" | "accepted" | "scheduled" | "completed" | "cancelled"
@@ -2175,7 +2175,7 @@ export const Constants = {
         "delivered",
         "cancelled",
       ],
-      payment_method: ["pix", "credit_card", "debit_card", "cash", "wallet"],
+      payment_method: ["pix", "credit_card", "debit_card", "cash", "wallet", "pix_on_delivery"],
       real_estate_status: ["available", "reserved", "sold", "rented"],
       real_estate_transaction_type: ["sale", "rent"],
       service_request_status: ["pending", "accepted", "scheduled", "completed", "cancelled"],

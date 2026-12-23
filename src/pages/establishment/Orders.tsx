@@ -530,6 +530,7 @@ const EstablishmentOrders = () => {
                               <Wallet className="w-3 h-3" />
                             )}
                             {order.payment_method === 'pix' ? 'PIX' :
+                              order.payment_method === 'pix_on_delivery' ? 'PIX na Entrega' :
                               order.payment_method === 'credit_card' ? 'Cartão Online' :
                                 order.payment_method === 'cash' ? 'Dinheiro' : 'Cartão na Entrega'}
                           </Badge>
@@ -666,6 +667,7 @@ const EstablishmentOrders = () => {
                         )}
                         <span>
                           {selectedOrder.payment_method === 'pix' ? 'PIX' :
+                            selectedOrder.payment_method === 'pix_on_delivery' ? 'PIX na Entrega' :
                             selectedOrder.payment_method === 'credit_card' ? 'Cartão Online' :
                               selectedOrder.payment_method === 'cash' ? 'Dinheiro' : 'Cartão na Entrega'}
                         </span>
