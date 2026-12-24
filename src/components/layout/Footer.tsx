@@ -42,7 +42,7 @@ const Footer = () => {
   }, []);
 
   return (
-    <footer className="bg-secondary text-secondary-foreground mt-12">
+    <footer className="hidden md:block bg-secondary text-secondary-foreground mt-12">
       <div className="container py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
