@@ -293,7 +293,7 @@ const EstablishmentOrders = () => {
                     <td style="vertical-align: top;">
                       <strong>${item.product_name}</strong>
                       ${(item as any).options && (item as any).options.length > 0
-          ? `<br/>` + (item as any).options.map((opt: any) => `<small>+ ${opt.name}</small>`).join("<br/>")
+          ? `<br/>` + (item as any).options.map((opt: any) => `<small>${opt.isVariant ? "Variação: " : "+ "}${opt.name}</small>`).join("<br/>")
           : ""
         }
                       ${item.notes ? `<br/><small><i>Obs: ${item.notes}</i></small>` : ""}
@@ -722,7 +722,9 @@ const EstablishmentOrders = () => {
                           {(item as any).options && (item as any).options.length > 0 && (
                             <div className="mt-1 space-y-0.5">
                               {(item as any).options.map((opt: any, i: number) => (
-                                <p key={i} className="text-[10px] text-primary font-medium">+ {opt.name}</p>
+                                <p key={i} className="text-[10px] text-primary font-medium">
+                                  {opt.isVariant ? "Variação: " : "+ "}{opt.name}
+                                </p>
                               ))}
                             </div>
                           )}

@@ -1,11 +1,17 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from "react";
+import type { Json } from "@/integrations/supabase/types";
 
 const CART_STORAGE_KEY = "vaija-cart";
 
 export interface CartOption {
+  [key: string]: Json | undefined;
   id: string;
   name: string;
   price: number;
+  isVariant?: boolean;
+  sku?: string | null;
+  stockQuantity?: number | null;
+  imageUrl?: string | null;
 }
 
 export interface CartItem {
@@ -14,6 +20,7 @@ export interface CartItem {
   price: number;
   quantity: number;
   image: string;
+  stockQuantity?: number | null;
   notes?: string;
   establishmentId?: string;
   options?: CartOption[];

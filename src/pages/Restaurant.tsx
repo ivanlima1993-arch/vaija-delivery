@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Star, Clock, Bike, Info, Plus, Store, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CartItem, useCart } from "@/contexts/CartContext";
+import { CartItem, CartOption, useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -81,6 +81,7 @@ const Restaurant = () => {
         .select("*")
         .eq("establishment_id", id)
         .eq("is_available", true)
+        .or("stock_quantity.is.null,stock_quantity.gt.0")
         .order("sort_order");
 
       if (error) throw error;
@@ -129,6 +130,13 @@ const Restaurant = () => {
     }
   };
 
+  const selectedVariant = selectedOptions.find((option) => option.isVariant);
+  const selectedOptionsTotal = selectedOptions.reduce(
+    (sum, option) => sum + (option.isVariant ? 0 : Number(option.price)),
+    0,
+  );
+  const selectedProductPrice = selectedVariant?.price ?? Number(selectedProduct?.price || 0);
+
   const handleProductClick = async (product: Product) => {
     setSelectedProduct(product);
     await fetchProductDetails(product.id);
@@ -140,6 +148,25 @@ const Restaurant = () => {
     if (!canAcceptOrders()) {
       toast.error("O estabelecimento está fechado e não está aceitando pedidos.");
       return;
+    }
+
+    if (selectedVariant?.stock_quantity !== null && selectedVariant?.stock_quantity !== undefined) {
+      const quantityInCart = items
+        .filter((item) => item.id === selectedProduct.id)
+        .filter((item) => item.options?.some((option) => option.isVariant && option.id === selectedVariant.id))
+        .reduce((quantity, item) => quantity + item.quantity, 0);
+      if (quantityInCart >= selectedVariant.stock_quantity) {
+        toast.error("Essa variação não tem mais unidades disponíveis.");
+        return;
+      }
+    } else if (selectedProduct.stock_quantity !== null) {
+      const quantityInCart = items
+        .filter((item) => item.id === selectedProduct.id)
+        .reduce((quantity, item) => quantity + item.quantity, 0);
+      if (quantityInCart >= selectedProduct.stock_quantity) {
+        toast.error("Esse produto não tem mais unidades disponíveis.");
+        return;
+      }
     }
 
     // Check required options
@@ -154,13 +181,18 @@ const Restaurant = () => {
     addItem({
       id: selectedProduct.id,
       name: selectedProduct.name,
-      price: Number(selectedProduct.price),
-      image: selectedProduct.image_url || "",
+      price: selectedVariant?.price ?? Number(selectedProduct.price),
+      image: selectedVariant?.image_url || selectedProduct.image_url || "",
+      stockQuantity: selectedVariant ? null : selectedProduct.stock_quantity,
       establishmentId: id,
-      options: selectedOptions.map(opt => ({
+      options: selectedOptions.map((opt): CartOption => ({
         id: opt.id,
         name: opt.name,
-        price: opt.price
+        price: opt.isVariant ? 0 : Number(opt.price),
+        isVariant: !!opt.isVariant,
+        sku: opt.sku || null,
+        stockQuantity: opt.stock_quantity ?? null,
+        imageUrl: opt.image_url || null,
       }))
     });
 
@@ -171,6 +203,8 @@ const Restaurant = () => {
   };
 
   const toggleOption = (group: any, option: any) => {
+    if (!option.is_available || option.stock_quantity === 0) return;
+
     setSelectedOptions(prev => {
       const isSelected = prev.find(o => o.id === option.id);
       const selectedInGroup = prev.filter(o => o.groupId === group.id);
@@ -180,11 +214,15 @@ const Restaurant = () => {
       }
 
       if (group.max_options === 1) {
-        return [...prev.filter(o => o.groupId !== group.id), { ...option, groupId: group.id }];
+        return [...prev.filter(o => o.groupId !== group.id), {
+          ...option,
+          groupId: group.id,
+          isVariant: group.is_variant_group,
+        }];
       }
 
       if (selectedInGroup.length < group.max_options) {
-        return [...prev, { ...option, groupId: group.id }];
+        return [...prev, { ...option, groupId: group.id, isVariant: group.is_variant_group }];
       }
 
       return prev;
@@ -570,8 +608,8 @@ const Restaurant = () => {
               className="bg-card w-full max-w-lg rounded-t-3xl md:rounded-3xl overflow-hidden max-h-[90vh] flex flex-col"
             >
               <div className="relative h-48 shrink-0">
-                {selectedProduct.image_url ? (
-                  <img src={selectedProduct.image_url} alt={selectedProduct.name} className="w-full h-full object-cover" />
+                {selectedVariant?.image_url || selectedProduct.image_url ? (
+                  <img src={selectedVariant?.image_url || selectedProduct.image_url || ""} alt={selectedProduct.name} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full bg-muted flex items-center justify-center">
                     <Store className="w-12 h-12 text-muted-foreground opacity-20" />
@@ -609,23 +647,37 @@ const Restaurant = () => {
                       <div className="space-y-2">
                         {group.product_options?.map((option: any) => {
                           const isSelected = selectedOptions.find(o => o.id === option.id);
+                          const outOfStock = option.stock_quantity !== null && option.stock_quantity <= 0;
                           return (
                             <button
                               key={option.id}
-                              disabled={!option.is_available}
+                              disabled={!option.is_available || outOfStock}
                               onClick={() => toggleOption(group, option)}
                               className={`w-full flex items-center justify-between p-4 rounded-2xl border-2 transition-all ${
                                 isSelected ? "border-primary bg-primary/5" : "border-border/50 bg-card hover:border-border"
-                              } ${!option.is_available ? "opacity-50 grayscale cursor-not-allowed" : ""}`}
+                              } ${!option.is_available || outOfStock ? "opacity-50 grayscale cursor-not-allowed" : ""}`}
                             >
                               <div className="flex items-center gap-3">
                                 <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${isSelected ? "border-primary bg-primary" : "border-muted-foreground/30"}`}>
                                   {isSelected && <div className="w-2 h-2 bg-white rounded-full" />}
                                 </div>
-                                <span className="font-medium">{option.name}</span>
+                                {group.is_variant_group && option.image_url && (
+                                  <img src={option.image_url} alt="" className="w-12 h-12 rounded-lg object-cover" />
+                                )}
+                                <div className="text-left">
+                                  <span className="font-medium">{option.name}</span>
+                                  {group.is_variant_group && option.stock_quantity !== null && (
+                                    <span className="block text-xs text-muted-foreground">
+                                      {outOfStock ? "Sem estoque" : `${option.stock_quantity} disponível(is)`}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
-                              {option.price > 0 && (
-                                <span className="text-sm font-bold text-primary">+ R$ {Number(option.price).toFixed(2).replace(".", ",")}</span>
+                              {(group.is_variant_group || option.price > 0) && (
+                                <span className="text-sm font-bold text-primary">
+                                  {group.is_variant_group ? "R$ " : "+ R$ "}
+                                  {Number(option.price).toFixed(2).replace(".", ",")}
+                                </span>
                               )}
                             </button>
                           );
@@ -638,7 +690,7 @@ const Restaurant = () => {
 
               <div className="p-4 bg-card border-t shrink-0">
                 <Button variant="hero" size="lg" className="w-full h-14 rounded-2xl text-lg font-bold" onClick={handleConfirmAdd} disabled={!canAddItems}>
-                  Adicionar • R$ {(Number(selectedProduct.price) + selectedOptions.reduce((sum, opt) => sum + Number(opt.price), 0)).toFixed(2).replace(".", ",")}
+                  Adicionar • R$ {(selectedProductPrice + selectedOptionsTotal).toFixed(2).replace(".", ",")}
                 </Button>
               </div>
             </motion.div>

@@ -25,6 +25,7 @@ import {
   Clock,
   ArrowUp,
   ArrowDown,
+  SlidersHorizontal,
 } from "lucide-react";
 import LinkDriverDialog from "@/components/establishment/LinkDriverDialog";
 import ImageUpload from "@/components/admin/ImageUpload";
@@ -34,6 +35,22 @@ import type { Database } from "@/integrations/supabase/types";
 
 type Category = Database["public"]["Tables"]["product_categories"]["Row"];
 type Product = Database["public"]["Tables"]["products"]["Row"];
+
+const EMPTY_PRODUCT_FORM = {
+  name: "",
+  description: "",
+  price: "",
+  original_price: "",
+  image_url: "",
+  category_id: "",
+  is_available: true,
+  is_featured: false,
+  preparation_time: "",
+  sort_order: 0,
+  stock_quantity: "",
+  label_type: "",
+  sku: "",
+};
 
 const EstablishmentMenu = () => {
   const navigate = useNavigate();
@@ -51,7 +68,7 @@ const EstablishmentMenu = () => {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [showOptionsModal, setShowOptionsModal] = useState(false);
-  const [selectedProductForOptions] = useState<string | null>(null);
+  const [selectedProductForOptions, setSelectedProductForOptions] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
@@ -65,21 +82,7 @@ const EstablishmentMenu = () => {
     available_from: "",
     available_until: ""
   });
-  const [productForm, setProductForm] = useState({
-    name: "",
-    description: "",
-    price: "",
-    original_price: "",
-    image_url: "",
-    category_id: "",
-    is_available: true,
-    is_featured: false,
-    preparation_time: "",
-    sort_order: 0,
-    stock_quantity: "",
-    label_type: "",
-    sku: "",
-  });
+  const [productForm, setProductForm] = useState(EMPTY_PRODUCT_FORM);
 
   useEffect(() => {
     if (!authLoading && (!user || !isEstablishment)) {
@@ -222,11 +225,22 @@ const EstablishmentMenu = () => {
     if (!establishmentId) return;
 
     try {
+      const price = Number(productForm.price);
+      const stockQuantity = productForm.stock_quantity === "" ? null : Number(productForm.stock_quantity);
+      if (!productForm.name.trim() || !Number.isFinite(price) || price < 0) {
+        toast.error("Informe o nome do produto e um preço válido");
+        return;
+      }
+      if (stockQuantity !== null && (!Number.isInteger(stockQuantity) || stockQuantity < 0)) {
+        toast.error("O estoque deve ser um número inteiro igual ou maior que zero");
+        return;
+      }
+
       const productData = {
         establishment_id: establishmentId,
-        name: productForm.name,
+        name: productForm.name.trim(),
         description: productForm.description,
-        price: parseFloat(productForm.price),
+        price,
         original_price: productForm.original_price ? parseFloat(productForm.original_price) : null,
         image_url: productForm.image_url || null,
         category_id: productForm.category_id || null,
@@ -234,41 +248,33 @@ const EstablishmentMenu = () => {
         is_featured: productForm.is_featured,
         preparation_time: productForm.preparation_time ? parseInt(productForm.preparation_time) : null,
         sort_order: productForm.sort_order,
-        stock_quantity: productForm.stock_quantity ? parseInt(productForm.stock_quantity) : null,
+        stock_quantity: stockQuantity,
         label_type: productForm.label_type || null,
-        sku: productForm.sku || null,
+        sku: productForm.sku.trim() || null,
       };
 
       if (editingProduct) {
-        await supabase
+        const { error } = await supabase
           .from("products")
           .update(productData)
           .eq("id", editingProduct.id);
+        if (error) throw error;
         toast.success("Produto atualizado!");
       } else {
-        await supabase.from("products").insert({
+        const { error } = await supabase.from("products").insert({
           ...productData,
           sort_order: products.filter(p => p.category_id === productForm.category_id).length,
         });
+        if (error) throw error;
         toast.success("Produto criado!");
       }
 
       setShowProductModal(false);
       setEditingProduct(null);
-      setProductForm({
-        name: "",
-        description: "",
-        price: "",
-        original_price: "",
-        image_url: "",
-        category_id: "",
-        is_available: true,
-        is_featured: false,
-        preparation_time: "",
-        sort_order: 0,
-      });
+      setProductForm({ ...EMPTY_PRODUCT_FORM });
       fetchProducts(establishmentId);
     } catch (error) {
+      console.error("Erro ao salvar produto:", error);
       toast.error("Erro ao salvar produto");
     }
   };
@@ -333,9 +339,9 @@ const EstablishmentMenu = () => {
       is_featured: product.is_featured ?? false,
       preparation_time: product.preparation_time ? String(product.preparation_time) : "",
       sort_order: product.sort_order || 0,
-      stock_quantity: (product as any).stock_quantity ? String((product as any).stock_quantity) : "",
-      label_type: (product as any).label_type || "",
-      sku: (product as any).sku || "",
+      stock_quantity: product.stock_quantity === null ? "" : String(product.stock_quantity),
+      label_type: product.label_type || "",
+      sku: product.sku || "",
     });
     setShowProductModal(true);
   };
@@ -454,16 +460,8 @@ const EstablishmentMenu = () => {
                 onClick={() => {
                   setEditingProduct(null);
                   setProductForm({
-                    name: "",
-                    description: "",
-                    price: "",
-                    original_price: "",
-                    image_url: "",
+                    ...EMPTY_PRODUCT_FORM,
                     category_id: activeTab !== "all" && activeTab !== "manage_categories" ? activeTab : "",
-                    is_available: true,
-                    is_featured: false,
-                    preparation_time: "",
-                    sort_order: 0,
                   });
                   setShowProductModal(true);
                 }}
@@ -685,8 +683,22 @@ const EstablishmentMenu = () => {
                                   size="icon"
                                   className="h-8 w-8 rounded-lg"
                                   onClick={() => openEditProduct(product)}
+                                  aria-label={`Editar ${product.name}`}
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  className="h-8 w-8 rounded-lg"
+                                  onClick={() => {
+                                    setSelectedProductForOptions(product.id);
+                                    setShowOptionsModal(true);
+                                  }}
+                                  aria-label={`Gerenciar variações de ${product.name}`}
+                                  title="Variações e opções"
+                                >
+                                  <SlidersHorizontal className="w-3.5 h-3.5" />
                                 </Button>
                                 <Button
                                   variant="ghost"
@@ -914,10 +926,12 @@ const EstablishmentMenu = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="stock">Estoque</Label>
+                      <Label htmlFor="stock">Estoque geral (sem variações)</Label>
                       <Input
                         id="stock"
                         type="number"
+                        min="0"
+                        step="1"
                         value={productForm.stock_quantity}
                         onChange={(e) => setProductForm({ ...productForm, stock_quantity: e.target.value })}
                         placeholder="Ex: 100"
@@ -958,7 +972,7 @@ const EstablishmentMenu = () => {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="productPrice">Preço (R$) *</Label>
+                      <Label htmlFor="productPrice">Preço base / inicial (R$) *</Label>
                       <Input
                         id="productPrice"
                         type="number"
@@ -1007,6 +1021,9 @@ const EstablishmentMenu = () => {
                       placeholder="Ex: Pão brioche, blend 180g, queijo cheddar..."
                       className="rounded-xl min-h-[100px] resize-none"
                     />
+                    <p className="text-xs text-muted-foreground">
+                      Para roupas, eletrônicos e outros produtos, use o botão de variações no cartão do produto para cadastrar combinações com preço, estoque, SKU e foto próprios.
+                    </p>
                   </div>
                 </div>
               </div>

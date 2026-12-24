@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           importScripts: ["/notification-handler.js"],
+          inlineWorkboxRuntime: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB
           globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
           runtimeCaching: [

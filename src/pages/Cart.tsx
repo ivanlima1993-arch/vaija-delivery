@@ -103,6 +103,14 @@ const Cart = () => {
   const finalTotal = Math.max(0, total - totalDiscount) + finalDeliveryFee;
   const cashReceivedAmount = Number(cashReceived.replace(",", "."));
   const cashChange = cashReceivedAmount - finalTotal;
+  const getVariantQuantityInCart = (variantId: string) =>
+    items
+      .filter((cartItem) => cartItem.options?.some((option) => option.isVariant && option.id === variantId))
+      .reduce((quantity, cartItem) => quantity + cartItem.quantity, 0);
+  const getProductQuantityInCart = (productId: string) =>
+    items
+      .filter((cartItem) => cartItem.id === productId)
+      .reduce((quantity, cartItem) => quantity + cartItem.quantity, 0);
 
   const isOnlinePayment = selectedPayment === "pix" || selectedPayment === "credit_card";
   const storeIsOpen = checkoutEstablishment
@@ -193,7 +201,15 @@ const Cart = () => {
     }));
 
     const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
-    if (itemsError) throw itemsError;
+    if (itemsError) {
+      const { error: cleanupError } = await supabase.rpc("delete_empty_order_after_item_failure", {
+        p_order_id: order.id,
+      });
+      if (cleanupError) {
+        console.error("Não foi possível remover o pedido sem itens:", cleanupError);
+      }
+      throw itemsError;
+    }
 
     return order;
   };
@@ -572,7 +588,7 @@ const Cart = () => {
                       <div className="mt-1 space-y-0.5">
                         {item.options.map((opt, i) => (
                           <p key={i} className="text-[10px] text-muted-foreground">
-                            + {opt.name} {opt.price > 0 && `(R$ ${opt.price.toFixed(2)})`}
+                            {opt.isVariant ? `Variação: ${opt.name}` : `+ ${opt.name} ${opt.price > 0 ? `(R$ ${opt.price.toFixed(2)})` : ""}`}
                           </p>
                         ))}
                       </div>
@@ -596,6 +612,17 @@ const Cart = () => {
                       size="icon" 
                       className="w-8 h-8" 
                       onClick={() => updateQuantity(item.id, item.quantity + 1, JSON.stringify(item.options?.sort((a, b) => a.id.localeCompare(b.id)) || []))}
+                      disabled={item.options?.some((option) =>
+                        option.isVariant
+                        && option.stockQuantity !== null
+                        && option.stockQuantity !== undefined
+                        && getVariantQuantityInCart(option.id) >= option.stockQuantity
+                      ) || (
+                        !item.options?.some((option) => option.isVariant)
+                        && item.stockQuantity !== null
+                        && item.stockQuantity !== undefined
+                        && getProductQuantityInCart(item.id) >= item.stockQuantity
+                      )}
                     >
                       <Plus className="w-4 h-4" />
                     </Button>

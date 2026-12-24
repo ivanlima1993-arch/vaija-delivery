@@ -596,6 +596,9 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          inventory_reserved: boolean
+          inventory_restocked: boolean
+          inventory_variant_option_id: string | null
           notes: string | null
           order_id: string
           options: Json | null
@@ -608,6 +611,9 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          inventory_reserved?: boolean
+          inventory_restocked?: boolean
+          inventory_variant_option_id?: string | null
           notes?: string | null
           options?: Json | null
           order_id: string
@@ -620,6 +626,9 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          inventory_reserved?: boolean
+          inventory_restocked?: boolean
+          inventory_variant_option_id?: string | null
           notes?: string | null
           options?: Json | null
           order_id?: string
@@ -804,11 +813,14 @@ export type Database = {
           image_url: string | null
           is_available: boolean | null
           is_featured: boolean | null
+          label_type: string | null
           name: string
           original_price: number | null
           preparation_time: number | null
           price: number
           sort_order: number | null
+          sku: string | null
+          stock_quantity: number | null
           updated_at: string
         }
         Insert: {
@@ -820,11 +832,14 @@ export type Database = {
           image_url?: string | null
           is_available?: boolean | null
           is_featured?: boolean | null
+          label_type?: string | null
           name: string
           original_price?: number | null
           preparation_time?: number | null
           price: number
           sort_order?: number | null
+          sku?: string | null
+          stock_quantity?: number | null
           updated_at?: string
         }
         Update: {
@@ -836,11 +851,14 @@ export type Database = {
           image_url?: string | null
           is_available?: boolean | null
           is_featured?: boolean | null
+          label_type?: string | null
           name?: string
           original_price?: number | null
           preparation_time?: number | null
           price?: number
           sort_order?: number | null
+          sku?: string | null
+          stock_quantity?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -1814,6 +1832,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_variant_group: boolean
           is_required: boolean
           max_options: number
           min_options: number
@@ -1824,6 +1843,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          is_variant_group?: boolean
           is_required?: boolean
           max_options?: number
           min_options?: number
@@ -1834,6 +1854,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          is_variant_group?: boolean
           is_required?: boolean
           max_options?: number
           min_options?: number
@@ -1856,28 +1877,37 @@ export type Database = {
           created_at: string
           group_id: string
           id: string
+          image_url: string | null
           is_available: boolean
           name: string
           price: number
           sort_order: number
+          sku: string | null
+          stock_quantity: number | null
         }
         Insert: {
           created_at?: string
           group_id: string
           id?: string
+          image_url?: string | null
           is_available?: boolean
           name: string
           price: number
           sort_order?: number
+          sku?: string | null
+          stock_quantity?: number | null
         }
         Update: {
           created_at?: string
           group_id?: string
           id?: string
+          image_url?: string | null
           is_available?: boolean
           name?: string
           price?: number
           sort_order?: number
+          sku?: string | null
+          stock_quantity?: number | null
         }
         Relationships: [
           {
@@ -2023,6 +2053,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      delete_empty_order_after_item_failure: {
+        Args: { p_order_id: string }
+        Returns: undefined
+      }
+      pay_order_with_wallet: {
+        Args: { p_amount: number; p_order_id: string }
+        Returns: { order_id: string }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -635,7 +635,9 @@ const OrderTracking = () => {
                       {item.options && (item.options as any).length > 0 && (
                         <div className="mt-1 space-y-0.5">
                           {(item.options as any).map((opt: any, i: number) => (
-                            <p key={i} className="text-[10px] text-gray-500">+ {opt.name}</p>
+                            <p key={i} className="text-[10px] text-gray-500">
+                              {opt.isVariant ? "Variação: " : "+ "}{opt.name}
+                            </p>
                           ))}
                         </div>
                       )}
