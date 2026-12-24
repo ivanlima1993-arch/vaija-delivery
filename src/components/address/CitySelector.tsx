@@ -19,9 +19,10 @@ import { useAddress } from "@/contexts/AddressContext";
 
 interface CitySelectorProps {
   trigger?: ReactNode;
+  addressLabel?: string;
 }
 
-const CitySelector = ({ trigger }: CitySelectorProps) => {
+const CitySelector = ({ trigger, addressLabel }: CitySelectorProps) => {
   const [open, setOpen] = useState(false);
   const { cities, selectedCityId, setSelectedCityId, isLoading } = useAddress();
 
@@ -38,9 +39,16 @@ const CitySelector = ({ trigger }: CitySelectorProps) => {
   if (cities.length === 0) {
     if (trigger) {
       return (
-        <Button variant="ghost" disabled className="flex h-auto flex-col gap-1 p-0 text-muted-foreground">
+        <Button
+          variant="ghost"
+          disabled
+          title={addressLabel || "Nenhuma cidade disponível"}
+          className="flex h-auto max-w-full flex-col gap-1 p-0 text-muted-foreground"
+        >
           <MapPin className="h-5 w-5" />
-          <span className="text-[10px]">Endereço</span>
+          <span className="line-clamp-2 max-w-[76px] text-center text-[9px] leading-tight">
+            {addressLabel || "Endereço"}
+          </span>
         </Button>
       );
     }
@@ -74,7 +82,13 @@ const CitySelector = ({ trigger }: CitySelectorProps) => {
           </Button>
         )}
       </PopoverTrigger>
-      <PopoverContent className="w-[240px] p-0 rounded-2xl shadow-elevated border border-border/40 bg-card overflow-hidden z-50">
+      <PopoverContent className="w-[280px] p-0 rounded-2xl shadow-elevated border border-border/40 bg-card overflow-hidden z-50">
+        {addressLabel && (
+          <div className="border-b border-border/60 p-3">
+            <p className="mb-1 text-xs font-medium text-muted-foreground">Endereço cadastrado</p>
+            <p className="break-words text-sm font-semibold text-foreground">{addressLabel}</p>
+          </div>
+        )}
         <Command className="rounded-2xl">
           <CommandInput 
             placeholder="Digite a cidade..." 

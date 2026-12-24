@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Search } from "lucide-react";
+import HomeBannerCarousel from "@/components/home/HomeBannerCarousel";
 
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -31,11 +32,7 @@ const HeroSection = () => {
             className="relative mx-auto w-full max-w-[520px]"
           >
             <div className="absolute inset-3 translate-x-3 translate-y-3 rounded-[32px] bg-white/10 blur-sm" />
-            <img
-              src="/Gemini_Generated_Image_twyfurtwyfurtwyf.jpg"
-              alt="Tudo da sua cidade em um único app"
-              className="relative w-full max-h-[560px] object-contain object-center rounded-[32px] shadow-elevated"
-            />
+            <HomeBannerCarousel />
           </motion.div>
 
           <div className="text-left space-y-6 md:space-y-8">

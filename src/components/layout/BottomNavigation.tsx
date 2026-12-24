@@ -2,6 +2,31 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Heart, Home, MapPin, Package, Wallet } from "lucide-react";
 import CitySelector from "@/components/address/CitySelector";
 import { useFavorites } from "@/contexts/FavoritesContext";
+import { useAuth } from "@/hooks/useAuth";
+
+const formatRegisteredAddress = (value: unknown): string => {
+  if (typeof value === "string") return value.trim();
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "";
+
+  const address = value as Record<string, unknown>;
+  if (typeof address.formatted === "string" && address.formatted.trim()) {
+    return address.formatted.trim();
+  }
+
+  const street = [address.street, address.number]
+    .filter((part): part is string => typeof part === "string" && Boolean(part.trim()))
+    .map((part) => part.trim())
+    .join(", ");
+  const city = [address.city, address.state]
+    .filter((part): part is string => typeof part === "string" && Boolean(part.trim()))
+    .map((part) => part.trim())
+    .join(" - ");
+
+  return [street, address.complement, address.neighborhood, city]
+    .filter((part): part is string => typeof part === "string" && Boolean(part.trim()))
+    .map((part) => part.trim())
+    .join(", ");
+};
 
 const hiddenRoutePrefixes = [
   "/admin",
@@ -20,6 +45,8 @@ const BottomNavigation = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { favoriteIds } = useFavorites();
+  const { user } = useAuth();
+  const registeredAddress = formatRegisteredAddress(user?.user_metadata?.delivery_address);
 
   if (hiddenRoutePrefixes.some((prefix) => pathname.startsWith(prefix))) {
     return null;
@@ -29,12 +56,12 @@ const BottomNavigation = () => {
     { label: "Início", path: "/", icon: Home },
     { label: "Favoritos", path: "/favoritos", icon: Heart },
     { label: "Carteira", path: "/carteira", icon: Wallet },
-    { label: "Pedidos", path: "/perfil", icon: Package },
+    { label: "Pedidos", path: "/pedidos", icon: Package },
   ];
 
   const isActive = (path: string) => {
     if (path === "/") return pathname === "/";
-    if (path === "/perfil") return pathname === "/perfil" || pathname.startsWith("/pedido/");
+    if (path === "/pedidos") return pathname === "/pedidos" || pathname.startsWith("/pedido/");
     return pathname === path || pathname.startsWith(`${path}/`);
   };
 
@@ -63,14 +90,18 @@ const BottomNavigation = () => {
 
           <div className={itemClass(false)}>
             <CitySelector
+              addressLabel={registeredAddress}
               trigger={
                 <button
                   type="button"
-                  aria-label="Selecionar cidade"
-                  className="flex flex-col items-center justify-center gap-1 text-inherit"
+                  aria-label={registeredAddress ? `Endereço cadastrado: ${registeredAddress}` : "Selecionar cidade"}
+                  title={registeredAddress || "Selecionar cidade"}
+                  className="flex max-w-full flex-col items-center justify-center gap-1 text-inherit"
                 >
                   <MapPin className="h-5 w-5" />
-                  <span>Endereço</span>
+                  <span className="line-clamp-2 max-w-[76px] text-center text-[9px] leading-tight">
+                    {registeredAddress || "Endereço"}
+                  </span>
                 </button>
               }
             />

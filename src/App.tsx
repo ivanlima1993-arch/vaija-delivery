@@ -14,6 +14,7 @@ import Auth from "./pages/Auth";
 import EstablishmentAuth from "./pages/auth/EstablishmentAuth";
 import DriverAuth from "./pages/auth/DriverAuth";
 import Profile from "./pages/Profile";
+import CustomerOrders from "./pages/CustomerOrders";
 import Search from "./pages/Search";
 import Categories from "./pages/Categories";
 import Restaurants from "./pages/Restaurants";
@@ -146,6 +147,7 @@ const App = () => {
                 <Route path="/estabelecimento/auth" element={<EstablishmentAuth />} />
                 <Route path="/entregador/auth" element={<DriverAuth />} />
                 <Route path="/perfil" element={<Profile />} />
+                <Route path="/pedidos" element={<CustomerOrders />} />
                 <Route path="/buscar" element={<Search />} />
                 <Route path="/categorias" element={<Categories />} />
                 <Route path="/categorias/:slug" element={<Categories />} />

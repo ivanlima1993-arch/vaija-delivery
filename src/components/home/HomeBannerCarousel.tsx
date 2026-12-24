@@ -117,10 +117,8 @@ const HomeBannerCarousel = () => {
 
   if (loading) {
     return (
-      <div className="container px-4 md:px-6 py-5 md:py-8">
-        <div className="aspect-[16/10] sm:aspect-[16/8] lg:aspect-[16/6] w-full rounded-2xl md:rounded-[2.5rem] bg-muted animate-pulse flex items-center justify-center">
+      <div className="relative aspect-[4/3] w-full max-h-[560px] overflow-hidden rounded-[32px] bg-muted shadow-elevated flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary/30" />
-        </div>
       </div>
     );
   }
@@ -128,8 +126,8 @@ const HomeBannerCarousel = () => {
   const currentBanner = banners[currentIndex];
 
   return (
-    <section className="container px-4 md:px-6 py-5 md:py-8 relative group">
-      <div className="relative aspect-[16/10] sm:aspect-[16/8] lg:aspect-[16/6] min-h-[220px] max-h-[450px] overflow-hidden rounded-2xl md:rounded-[2.5rem] shadow-2xl bg-muted touch-pan-y">
+    <div className="relative group w-full">
+      <div className="relative aspect-[4/3] w-full max-h-[560px] overflow-hidden rounded-[32px] shadow-2xl bg-muted touch-pan-y">
         <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
             key={currentBanner.id}
@@ -241,7 +239,7 @@ const HomeBannerCarousel = () => {
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 };
 

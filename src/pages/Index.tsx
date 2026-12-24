@@ -8,7 +8,6 @@ import CategorySection from "@/components/home/CategorySection";
 import PromoSection from "@/components/home/PromoSection";
 import ProductSlideSection from "@/components/home/ProductSlideSection";
 import RestaurantSection from "@/components/home/RestaurantSection";
-import HomeBannerCarousel from "@/components/home/HomeBannerCarousel";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -23,7 +22,6 @@ const Index = () => {
       <Header />
       <main className="pb-20">
         <HeroSection />
-        <HomeBannerCarousel />
         <div className="space-y-4 md:space-y-0">
           <motion.div
             initial="hidden"
