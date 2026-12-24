@@ -577,7 +577,7 @@ const Restaurant = () => {
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
-            className="fixed bottom-0 left-0 right-0 p-4 bg-card/95 backdrop-blur-lg border-t border-border"
+            className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-0 right-0 border-t border-border bg-card/95 p-4 backdrop-blur-lg md:bottom-0"
           >
             <div className="container">
               <Link to="/cart">

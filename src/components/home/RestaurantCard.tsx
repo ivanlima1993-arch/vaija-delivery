@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
-import { Star, Clock, Bike } from "lucide-react";
+import { Heart, Star, Clock, Bike } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useFavorites } from "@/contexts/FavoritesContext";
 
 interface Restaurant {
   id: number | string;
@@ -20,17 +21,22 @@ interface RestaurantCardProps {
 }
 
 const RestaurantCard = ({ restaurant, index }: RestaurantCardProps) => {
+  const { favoriteIds, toggleFavorite } = useFavorites();
+  const restaurantId = String(restaurant.id);
+  const isFavorite = favoriteIds.includes(restaurantId);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
+      className="relative"
     >
-      <Link to={`/restaurant/${restaurant.id}`}>
+      <Link to={`/restaurant/${restaurant.id}`} className="group block">
         <motion.div
           whileHover={{ y: -6 }}
-          className="group relative bg-white rounded-2xl sm:rounded-[28px] overflow-hidden shadow-soft hover:shadow-elevated transition-all duration-500 border border-transparent hover:border-orange-100"
+          className="relative overflow-hidden rounded-2xl border border-transparent bg-white shadow-soft transition-all duration-500 hover:border-orange-100 hover:shadow-elevated sm:rounded-[28px]"
         >
           {/* Image Container */}
           <div className="relative aspect-[16/11] overflow-hidden">
@@ -99,6 +105,16 @@ const RestaurantCard = ({ restaurant, index }: RestaurantCardProps) => {
           </div>
         </motion.div>
       </Link>
+      <button
+        type="button"
+        aria-label={isFavorite ? `Remover ${restaurant.name} dos favoritos` : `Adicionar ${restaurant.name} aos favoritos`}
+        aria-pressed={isFavorite}
+        title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+        onClick={() => toggleFavorite(restaurantId)}
+        className="absolute right-3 top-12 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-md transition-colors hover:text-primary"
+      >
+        <Heart className={`h-5 w-5 ${isFavorite ? "fill-primary text-primary" : ""}`} />
+      </button>
     </motion.div>
   );
 };

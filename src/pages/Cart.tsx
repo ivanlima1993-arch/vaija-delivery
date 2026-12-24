@@ -796,7 +796,7 @@ const Cart = () => {
       </div>
 
       {/* Checkout Footer */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-card/95 backdrop-blur-lg border-t border-border">
+      <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-0 right-0 border-t border-border bg-card/95 p-4 backdrop-blur-lg md:bottom-0">
         <div className="container">
           {authLoading ? (
             <Button variant="hero" size="lg" className="w-full" disabled>

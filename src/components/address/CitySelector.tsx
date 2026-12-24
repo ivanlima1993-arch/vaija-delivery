@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { MapPin, ChevronsUpDown, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -17,11 +17,16 @@ import {
 } from "@/components/ui/popover";
 import { useAddress } from "@/contexts/AddressContext";
 
-const CitySelector = () => {
+interface CitySelectorProps {
+  trigger?: ReactNode;
+}
+
+const CitySelector = ({ trigger }: CitySelectorProps) => {
   const [open, setOpen] = useState(false);
   const { cities, selectedCityId, setSelectedCityId, isLoading } = useAddress();
 
   if (isLoading) {
+    if (trigger) return <>{trigger}</>;
     return (
       <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted animate-pulse">
         <MapPin className="w-4 h-4 text-primary shrink-0" />
@@ -31,6 +36,14 @@ const CitySelector = () => {
   }
 
   if (cities.length === 0) {
+    if (trigger) {
+      return (
+        <Button variant="ghost" disabled className="flex h-auto flex-col gap-1 p-0 text-muted-foreground">
+          <MapPin className="h-5 w-5" />
+          <span className="text-[10px]">Endereço</span>
+        </Button>
+      );
+    }
     return (
       <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted">
         <MapPin className="w-4 h-4 text-primary shrink-0" />
@@ -44,20 +57,22 @@ const CitySelector = () => {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className="w-full md:w-auto min-w-[170px] max-w-[240px] justify-between gap-2 rounded-full bg-muted border-0 text-zinc-900 dark:text-zinc-50 hover:bg-accent hover:text-accent-foreground transition-all text-sm font-semibold pl-4 pr-3 h-10 shadow-sm text-left"
-        >
-          <div className="flex items-center gap-2 truncate">
-            <MapPin className="w-4 h-4 text-primary shrink-0" />
-            <span className="truncate">
-              {selectedCity ? `${selectedCity.name} - ${selectedCity.state}` : "Selecione a cidade"}
-            </span>
-          </div>
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
+        {trigger ?? (
+          <Button
+            variant="outline"
+            role="combobox"
+            aria-expanded={open}
+            className="w-full md:w-auto min-w-[170px] max-w-[240px] justify-between gap-2 rounded-full bg-muted border-0 text-zinc-900 dark:text-zinc-50 hover:bg-accent hover:text-accent-foreground transition-all text-sm font-semibold pl-4 pr-3 h-10 shadow-sm text-left"
+          >
+            <div className="flex items-center gap-2 truncate">
+              <MapPin className="w-4 h-4 text-primary shrink-0" />
+              <span className="truncate">
+                {selectedCity ? `${selectedCity.name} - ${selectedCity.state}` : "Selecione a cidade"}
+              </span>
+            </div>
+            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          </Button>
+        )}
       </PopoverTrigger>
       <PopoverContent className="w-[240px] p-0 rounded-2xl shadow-elevated border border-border/40 bg-card overflow-hidden z-50">
         <Command className="rounded-2xl">

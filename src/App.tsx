@@ -6,7 +6,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "@/contexts/CartContext";
 import { AddressProvider } from "@/contexts/AddressContext";
+import { FavoritesProvider } from "@/contexts/FavoritesContext";
 import SplashScreen from "@/components/SplashScreen";
+import BottomNavigation from "@/components/layout/BottomNavigation";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import EstablishmentAuth from "./pages/auth/EstablishmentAuth";
@@ -69,6 +71,7 @@ import { SiteConfigProvider } from "@/contexts/SiteConfigContext";
 import Restaurant from "./pages/Restaurant";
 import Cart from "./pages/Cart";
 import Wallet from "./pages/Wallet";
+import Favorites from "./pages/Favorites";
 import Partners from "./pages/Partners";
 import RealEstate from "./pages/RealEstate";
 import RealEstateProperties from "./pages/provider/RealEstateProperties";
@@ -122,7 +125,8 @@ const App = () => {
       <SiteConfigProvider>
         <AddressProvider>
           <CartProvider>
-            <TooltipProvider>
+            <FavoritesProvider>
+              <TooltipProvider>
             {showSplash && !sessionStorage.getItem("splashShown") && (
               <SplashScreen onComplete={handleSplashComplete} duration={3000} />
             )}
@@ -137,6 +141,7 @@ const App = () => {
                 <Route path="/restaurant/:id" element={<Restaurant />} />
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/carteira" element={<Wallet />} />
+                <Route path="/favoritos" element={<Favorites />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/estabelecimento/auth" element={<EstablishmentAuth />} />
                 <Route path="/entregador/auth" element={<DriverAuth />} />
@@ -209,8 +214,10 @@ const App = () => {
                 <Route path="/franqueado/financeiro" element={<ManageFranchiseeFinancial />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <BottomNavigation />
             </HashRouter>
-            </TooltipProvider>
+              </TooltipProvider>
+            </FavoritesProvider>
           </CartProvider>
         </AddressProvider>
       </SiteConfigProvider>
