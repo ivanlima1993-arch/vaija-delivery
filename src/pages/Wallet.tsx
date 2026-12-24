@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Wallet as WalletIcon, Plus, History, Loader2, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import AsaasPixModal from "@/components/cart/AsaasPixModal";
 
 const Wallet = () => {
@@ -249,7 +248,6 @@ const Wallet = () => {
                     </Card>
                 </div>
             </main>
-            <Footer />
 
             <AsaasPixModal
                 open={rechargeModalOpen}

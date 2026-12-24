@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin, CheckCircle, ArrowRight, Loader2, Send, LogIn, Smartphone, Handshake } from "lucide-react";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -283,7 +282,6 @@ const FranchiseeLanding = () => {
         </section>
       </main>
 
-      <Footer />
     </div>
   );
 };

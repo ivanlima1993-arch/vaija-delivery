@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Search as SearchIcon, SlidersHorizontal, X } from "lucide-react";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import RestaurantCard from "@/components/home/RestaurantCard";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -142,7 +141,6 @@ const Search = () => {
           </motion.div>
         )}
       </main>
-      <Footer />
     </div>
   );
 };

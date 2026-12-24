@@ -1,5 +1,4 @@
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 
 const TermsOfUse = () => {
   return (
@@ -93,7 +92,6 @@ const TermsOfUse = () => {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 };

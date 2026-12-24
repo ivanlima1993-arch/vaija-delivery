@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { 
     Building, Search, MapPin, Bed, Bath, Car, 
     MessageCircle, Loader2, Sparkles, SlidersHorizontal
@@ -428,7 +427,6 @@ const RealEstate = () => {
                 </DialogContent>
             </Dialog>
 
-            <Footer />
         </div>
     );
 };

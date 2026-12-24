@@ -8,7 +8,6 @@ import CategorySection from "@/components/home/CategorySection";
 import PromoSection from "@/components/home/PromoSection";
 import ProductSlideSection from "@/components/home/ProductSlideSection";
 import RestaurantSection from "@/components/home/RestaurantSection";
-import Footer from "@/components/layout/Footer";
 import HomeBannerCarousel from "@/components/home/HomeBannerCarousel";
 
 const Index = () => {
@@ -111,7 +110,6 @@ const Index = () => {
           </motion.section>
         </div>
       </main>
-      <Footer />
     </div>
   );
 };

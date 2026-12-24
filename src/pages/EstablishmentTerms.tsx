@@ -1,5 +1,4 @@
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { FileText, Building2, ShieldCheck, Scale, CreditCard, ShoppingBag, Clock, Ban } from "lucide-react";
 
@@ -135,7 +134,6 @@ const EstablishmentTerms = () => {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 };

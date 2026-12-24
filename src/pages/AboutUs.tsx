@@ -1,5 +1,4 @@
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { Zap, Users, MapPin, Clock, Heart, Shield } from "lucide-react";
 
 const AboutUs = () => {
@@ -146,7 +145,6 @@ const AboutUs = () => {
         </section>
       </main>
 
-      <Footer />
     </div>
   );
 };

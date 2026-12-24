@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +17,14 @@ import {
   Menu,
   CheckCircle,
   AlertCircle,
+  Briefcase,
+  Bike,
+  Building2,
+  Handshake,
+  Info,
+  HelpCircle,
+  FileText,
+  ShieldCheck,
 } from "lucide-react";
 import {
   AreaChart,
@@ -282,6 +290,75 @@ const AdminDashboard = () => {
                   </div>
                   <DollarSign className="w-8 h-8 text-green-600 opacity-50" />
                 </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Administrative links */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card className="p-6">
+              <CardHeader className="px-0 pt-0">
+                <CardTitle className="flex items-center gap-2">
+                  <Handshake className="w-5 h-5 text-primary" />
+                  Parceiros
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-0 pb-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Link to="/parceiros" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <Briefcase className="w-4 h-4 text-primary" />
+                  Seja um Parceiro
+                </Link>
+                <Link to="/seja-franqueado" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <Building2 className="w-4 h-4 text-blue-600" />
+                  Seja um Franqueado
+                </Link>
+                <Link to="/estabelecimento/auth" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <Store className="w-4 h-4 text-primary" />
+                  Cadastre seu estabelecimento
+                </Link>
+                <Link to="/entregador/auth" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <Bike className="w-4 h-4 text-primary" />
+                  Seja entregador
+                </Link>
+                <Link to="/corretor/auth" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <Briefcase className="w-4 h-4 text-emerald-600" />
+                  Portal do Corretor
+                </Link>
+                <Link to="/franqueado" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <Building2 className="w-4 h-4 text-blue-600" />
+                  Portal do Franqueado
+                </Link>
+              </CardContent>
+            </Card>
+
+            <Card className="p-6">
+              <CardHeader className="px-0 pt-0">
+                <CardTitle className="flex items-center gap-2">
+                  <Info className="w-5 h-5 text-primary" />
+                  Institucional
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-0 pb-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Link to="/sobre-nos" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <Info className="w-4 h-4 text-primary" />
+                  Sobre nós
+                </Link>
+                <Link to="/ajuda" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <HelpCircle className="w-4 h-4 text-primary" />
+                  Central de Ajuda
+                </Link>
+                <Link to="/termos-de-uso" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <FileText className="w-4 h-4 text-primary" />
+                  Termos de uso
+                </Link>
+                <Link to="/termos-estabelecimento" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
+                  <FileText className="w-4 h-4 text-primary" />
+                  Termos para estabelecimentos
+                </Link>
+                <Link to="/politica-de-privacidade" className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors sm:col-span-2">
+                  <ShieldCheck className="w-4 h-4 text-primary" />
+                  Política de privacidade
+                </Link>
               </CardContent>
             </Card>
           </div>

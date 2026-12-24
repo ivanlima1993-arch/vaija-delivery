@@ -1,5 +1,4 @@
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 
 const PrivacyPolicy = () => {
   return (
@@ -116,7 +115,6 @@ const PrivacyPolicy = () => {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 };

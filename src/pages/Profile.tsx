@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import type { Database } from "@/integrations/supabase/types";
 
 type Order = Database["public"]["Tables"]["orders"]["Row"];
@@ -623,7 +622,6 @@ const Profile = () => {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 };

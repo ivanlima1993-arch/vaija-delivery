@@ -1,5 +1,4 @@
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
     FileText, Building, ShieldCheck, Scale, 
@@ -133,7 +132,6 @@ const RealtorTerms = () => {
                 </div>
             </main>
 
-            <Footer />
         </div>
     );
 };

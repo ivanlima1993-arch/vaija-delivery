@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import RestaurantCard from "@/components/home/RestaurantCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useAddress } from "@/contexts/AddressContext";
@@ -145,7 +144,6 @@ const Restaurants = () => {
           )}
         </motion.div>
       </main>
-      <Footer />
     </div>
   );
 };

@@ -2,7 +2,6 @@ import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import RestaurantCard from "@/components/home/RestaurantCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useAddress } from "@/contexts/AddressContext";
@@ -105,7 +104,6 @@ const Categories = () => {
             </div>
           </motion.div>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -165,7 +163,6 @@ const Categories = () => {
           )}
         </motion.div>
       </main>
-      <Footer />
     </div>
   );
 };
