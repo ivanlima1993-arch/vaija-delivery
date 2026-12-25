@@ -1,6 +1,23 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, User, Menu, X, Search, LogOut, Wallet, Headset } from "lucide-react";
+import {
+  ShoppingBag,
+  User,
+  Menu,
+  X,
+  Search,
+  LogOut,
+  Wallet,
+  Headset,
+  FileText,
+  ShieldCheck,
+  CircleHelp,
+  Store,
+  Gift,
+  Tag,
+  Lightbulb,
+  Building2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
@@ -23,6 +40,17 @@ interface Profile {
   full_name: string;
   avatar_url: string | null;
 }
+
+const publicMenuLinks = [
+  { label: "Termos de Uso", path: "/termos-de-uso", icon: FileText },
+  { label: "Política de Privacidade", path: "/politica-de-privacidade", icon: ShieldCheck },
+  { label: "Ajuda", path: "/ajuda", icon: Headset },
+  { label: "Cashback e Perguntas", path: "/ajuda", icon: CircleHelp },
+  { label: "Seja Parceiro", path: "/parceiros", icon: Store },
+  { label: "Cartão Vai Já Fidelidade", path: "/ajuda", icon: Gift },
+  { label: "Cupom de Desconto", path: "/cart", icon: Tag },
+  { label: "Venda ou Aluguel de Imóveis", path: "/imoveis", icon: Building2 },
+];
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -179,6 +207,8 @@ const Header = () => {
               size="icon"
               className="md:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </Button>
@@ -243,7 +273,7 @@ const Header = () => {
               exit={{ opacity: 0, height: 0 }}
               className="md:hidden overflow-hidden"
             >
-              <div className="py-4 space-y-3">
+              <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain py-4 space-y-3">
                 <form onSubmit={handleSearch} className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
@@ -258,6 +288,35 @@ const Header = () => {
                 <div className="w-full">
                   <CitySelector />
                 </div>
+
+                <nav aria-label="Mais opções" className="space-y-2">
+                  <p className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Mais opções
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {publicMenuLinks.map(({ label, path, icon: Icon }) => (
+                      <Link
+                        key={label}
+                        to={path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex min-h-11 items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-primary" />
+                        <span className="leading-tight">{label}</span>
+                      </Link>
+                    ))}
+                    <a
+                      href={`https://wa.me/5579988320546?text=${encodeURIComponent("Olá! Gostaria de sugerir um estabelecimento para o Vai Já Delivery.")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-11 items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
+                    >
+                      <Lightbulb className="h-4 w-4 shrink-0 text-primary" />
+                      <span className="leading-tight">Sugira um Estabelecimento</span>
+                    </a>
+                  </div>
+                </nav>
 
                 {user && profile ? (
                   <>
