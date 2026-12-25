@@ -205,7 +205,7 @@ const Header = () => {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="shrink-0"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
               aria-expanded={mobileMenuOpen}
@@ -264,17 +264,17 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Additional navigation */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden overflow-hidden"
+              className="overflow-hidden"
             >
               <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain py-4 space-y-3">
-                <form onSubmit={handleSearch} className="relative">
+                <form onSubmit={handleSearch} className="relative md:hidden">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
                     type="text"
@@ -285,7 +285,7 @@ const Header = () => {
                   />
                 </form>
 
-                <div className="w-full">
+                <div className="w-full md:hidden">
                   <CitySelector />
                 </div>
 
@@ -318,59 +318,61 @@ const Header = () => {
                   </div>
                 </nav>
 
-                {user && profile ? (
-                  <>
-                    <div className="flex items-center gap-3 p-3 bg-muted rounded-xl mb-2">
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src={profile.avatar_url || undefined} />
-                        <AvatarFallback className="bg-primary text-primary-foreground">
-                          {getInitials(profile.full_name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="font-medium">{profile.full_name || "Usuário"}</p>
-                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                <div className="md:hidden">
+                  {user && profile ? (
+                    <>
+                      <div className="flex items-center gap-3 p-3 bg-muted rounded-xl mb-2">
+                        <Avatar className="w-10 h-10">
+                          <AvatarImage src={profile.avatar_url || undefined} />
+                          <AvatarFallback className="bg-primary text-primary-foreground">
+                            {getInitials(profile.full_name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-medium">{profile.full_name || "Usuário"}</p>
+                          <p className="text-xs text-muted-foreground">{user.email}</p>
+                        </div>
                       </div>
-                    </div>
-                    <Link to="/perfil" onClick={() => setMobileMenuOpen(false)}>
-                      <Button variant="outline" className="w-full mb-2">
-                        <User className="w-4 h-4 mr-2" />
-                        Meu Perfil
+                      <Link to="/perfil" onClick={() => setMobileMenuOpen(false)}>
+                        <Button variant="outline" className="w-full mb-2">
+                          <User className="w-4 h-4 mr-2" />
+                          Meu Perfil
+                        </Button>
+                      </Link>
+                      <Button
+                        variant="destructive"
+                        className="w-full"
+                        onClick={() => {
+                          handleSignOut();
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        <LogOut className="w-4 h-4 mr-2" />
+                        Sair
                       </Button>
-                    </Link>
-                    <Button
-                      variant="destructive"
-                      className="w-full"
-                      onClick={() => {
-                        handleSignOut();
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      <LogOut className="w-4 h-4 mr-2" />
-                      Sair
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Link to="/perfil" onClick={() => setMobileMenuOpen(false)}>
-                      <Button variant="outline" className="w-full mb-2">
-                        <User className="w-4 h-4 mr-2" />
-                        Meu Perfil
-                      </Button>
-                    </Link>
-                    <Link to="/ajuda" onClick={() => setMobileMenuOpen(false)}>
-                      <Button variant="outline" className="w-full mb-2">
-                        <Headset className="w-4 h-4 mr-2" />
-                        Central de Ajuda
-                      </Button>
-                    </Link>
-                    <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
-                      <Button variant="hero" className="w-full">
-                        Entrar ou Cadastrar
-                      </Button>
-                    </Link>
-                  </>
-                )}
+                    </>
+                  ) : (
+                    <>
+                      <Link to="/perfil" onClick={() => setMobileMenuOpen(false)}>
+                        <Button variant="outline" className="w-full mb-2">
+                          <User className="w-4 h-4 mr-2" />
+                          Meu Perfil
+                        </Button>
+                      </Link>
+                      <Link to="/ajuda" onClick={() => setMobileMenuOpen(false)}>
+                        <Button variant="outline" className="w-full mb-2">
+                          <Headset className="w-4 h-4 mr-2" />
+                          Central de Ajuda
+                        </Button>
+                      </Link>
+                      <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
+                        <Button variant="hero" className="w-full">
+                          Entrar ou Cadastrar
+                        </Button>
+                      </Link>
+                    </>
+                  )}
+                </div>
               </div>
             </motion.div>
           )}
