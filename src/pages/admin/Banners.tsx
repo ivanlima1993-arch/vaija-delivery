@@ -221,7 +221,7 @@ const AdminBanners = () => {
                         onChange={url => setForm(f => ({ ...f, image_url: url || "" }))}
                         folder="banners"
                         label="Imagem do Banner *"
-                        aspectRatio="banner"
+                        aspectRatio="home-banner"
                       />
                     </div>
                     <div className="space-y-2">

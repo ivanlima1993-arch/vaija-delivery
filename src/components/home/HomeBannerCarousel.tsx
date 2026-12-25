@@ -117,7 +117,7 @@ const HomeBannerCarousel = () => {
 
   if (loading) {
     return (
-      <div className="relative aspect-[4/3] w-full max-h-[560px] overflow-hidden rounded-[32px] bg-muted shadow-elevated flex items-center justify-center">
+      <div className="relative aspect-[11/4] w-full max-h-[560px] overflow-hidden rounded-[32px] bg-muted shadow-elevated flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary/30" />
       </div>
     );
@@ -127,7 +127,7 @@ const HomeBannerCarousel = () => {
 
   return (
     <div className="relative group w-full">
-      <div className="relative aspect-[4/3] w-full max-h-[560px] overflow-hidden rounded-[32px] shadow-2xl bg-muted touch-pan-y">
+      <div className="relative aspect-[11/4] w-full max-h-[560px] overflow-hidden rounded-[32px] shadow-2xl bg-muted touch-pan-y">
         <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
             key={currentBanner.id}

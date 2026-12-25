@@ -9,7 +9,7 @@ interface ImageUploadProps {
   onChange: (url: string | null) => void;
   folder: string;
   label: string;
-  aspectRatio?: "square" | "banner";
+  aspectRatio?: "square" | "banner" | "home-banner";
   className?: string;
 }
 
@@ -86,7 +86,11 @@ const ImageUpload = ({
       <div
         className={cn(
           "relative border-2 border-dashed border-muted-foreground/30 rounded-lg overflow-hidden transition-colors hover:border-primary/50",
-          aspectRatio === "banner" ? "aspect-[3/1]" : "aspect-square w-32"
+          aspectRatio === "home-banner"
+            ? "aspect-[11/4]"
+            : aspectRatio === "banner"
+              ? "aspect-[3/1]"
+              : "aspect-square w-32"
         )}
       >
         {value ? (
