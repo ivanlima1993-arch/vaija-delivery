@@ -358,6 +358,7 @@ export type Database = {
           establishment_id: string
           id: string
           loyalty_enabled: boolean
+          loyalty_reward_amount: number
           loyalty_reward_description: string | null
           loyalty_stamps_required: number
           own_delivery_enabled: boolean | null
@@ -370,6 +371,7 @@ export type Database = {
           establishment_id: string
           id?: string
           loyalty_enabled?: boolean
+          loyalty_reward_amount?: number
           loyalty_reward_description?: string | null
           loyalty_stamps_required?: number
           own_delivery_enabled?: boolean | null
@@ -382,6 +384,7 @@ export type Database = {
           establishment_id?: string
           id?: string
           loyalty_enabled?: boolean
+          loyalty_reward_amount?: number
           loyalty_reward_description?: string | null
           loyalty_stamps_required?: number
           own_delivery_enabled?: boolean | null
@@ -393,6 +396,58 @@ export type Database = {
             columns: ["establishment_id"]
             isOneToOne: true
             referencedRelation: "establishments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      establishment_loyalty_rewards: {
+        Row: {
+          amount: number
+          created_at: string
+          customer_id: string
+          establishment_id: string
+          id: string
+          order_id: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          customer_id: string
+          establishment_id: string
+          id?: string
+          order_id: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          customer_id?: string
+          establishment_id?: string
+          id?: string
+          order_id?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "establishment_loyalty_rewards_establishment_id_fkey"
+            columns: ["establishment_id"]
+            isOneToOne: false
+            referencedRelation: "establishments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "establishment_loyalty_rewards_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "establishment_loyalty_rewards_wallet_transaction_id_fkey"
+            columns: ["wallet_transaction_id"]
+            isOneToOne: true
+            referencedRelation: "wallet_transactions"
             referencedColumns: ["id"]
           },
         ]
@@ -651,6 +706,77 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loyalty_card_progress: {
+        Row: {
+          customer_id: string
+          establishment_id: string
+          last_reward_at: string | null
+          rewards_earned: number
+          stamps_collected: number
+          updated_at: string
+        }
+        Insert: {
+          customer_id: string
+          establishment_id: string
+          last_reward_at?: string | null
+          rewards_earned?: number
+          stamps_collected?: number
+          updated_at?: string
+        }
+        Update: {
+          customer_id?: string
+          establishment_id?: string
+          last_reward_at?: string | null
+          rewards_earned?: number
+          stamps_collected?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_card_progress_establishment_id_fkey"
+            columns: ["establishment_id"]
+            isOneToOne: false
+            referencedRelation: "establishments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loyalty_order_stamps: {
+        Row: {
+          created_at: string
+          customer_id: string
+          establishment_id: string
+          order_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id: string
+          establishment_id: string
+          order_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          establishment_id?: string
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_order_stamps_establishment_id_fkey"
+            columns: ["establishment_id"]
+            isOneToOne: false
+            referencedRelation: "establishments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_order_stamps_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -1922,6 +2048,7 @@ export type Database = {
       prospects: {
         Row: {
           city: string
+          city_id: string | null
           contact_info: string
           created_at: string
           id: string
@@ -1932,6 +2059,7 @@ export type Database = {
         }
         Insert: {
           city: string
+          city_id?: string | null
           contact_info: string
           created_at?: string
           id?: string
@@ -1942,6 +2070,7 @@ export type Database = {
         }
         Update: {
           city?: string
+          city_id?: string | null
           contact_info?: string
           created_at?: string
           id?: string
@@ -1950,7 +2079,15 @@ export type Database = {
           status?: string
           type?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "prospects_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       provider_withdrawals: {
         Row: {

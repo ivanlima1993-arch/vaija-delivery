@@ -37,6 +37,7 @@ export default function AdminProspects() {
     type: "business",
     contact_info: "",
     city: "",
+    city_id: null as string | null,
     status: "Novo",
     notes: ""
   });
@@ -71,6 +72,7 @@ export default function AdminProspects() {
         type: prospect.type || "business",
         contact_info: prospect.contact_info || "",
         city: prospect.city || "",
+        city_id: prospect.city_id || null,
         status: prospect.status || "Novo",
         notes: prospect.notes || ""
       });
@@ -81,6 +83,7 @@ export default function AdminProspects() {
         type: "business",
         contact_info: "",
         city: "",
+        city_id: null,
         status: "Novo",
         notes: ""
       });
@@ -229,22 +232,25 @@ export default function AdminProspects() {
                 <TableRow key={prospect.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-2">
-                      {prospect.type === 'business' ? (
+                      {prospect.type === 'business' || prospect.type === 'customer_suggestion' ? (
                         <Building2 className="w-4 h-4 text-muted-foreground" />
                       ) : (
                         <Users className="w-4 h-4 text-muted-foreground" />
                       )}
                       {prospect.name}
                     </div>
+                    {prospect.type === 'customer_suggestion' && (
+                      <Badge variant="secondary" className="mt-1">Sugestão de cliente</Badge>
+                    )}
                     {prospect.notes && (
-                      <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1 truncate max-w-[200px]">
+                      <p title={prospect.notes} className="text-xs text-muted-foreground flex items-center gap-1 mt-1 max-w-[260px] whitespace-pre-line">
                         <MessageSquare className="w-3 h-3" />
                         {prospect.notes}
                       </p>
                     )}
                   </TableCell>
                   <TableCell>
-                    {prospect.type === 'business' ? 'Comércio' : 'Entregador'}
+                    {prospect.type === 'customer_suggestion' ? 'Sugestão de cliente' : prospect.type === 'business' ? 'Comércio' : 'Entregador'}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
@@ -259,7 +265,7 @@ export default function AdminProspects() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button 
+                    {prospect.contact_info?.trim() && <Button
                       variant="ghost" 
                       size="icon" 
                       className="text-green-500 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950/30"
@@ -267,7 +273,7 @@ export default function AdminProspects() {
                       title="Chamar no WhatsApp"
                     >
                       <MessageCircle className="w-4 h-4" />
-                    </Button>
+                    </Button>}
                     <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(prospect)} title="Editar Lead">
                       <Pencil className="w-4 h-4 text-blue-500" />
                     </Button>
@@ -310,6 +316,7 @@ export default function AdminProspects() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="business">Comércio (Restaurante, Loja...)</SelectItem>
+                    <SelectItem value="customer_suggestion">Sugestão de cliente</SelectItem>
                     <SelectItem value="person">Entregador</SelectItem>
                   </SelectContent>
                 </Select>
@@ -348,7 +355,7 @@ export default function AdminProspects() {
                 <Input
                   id="city"
                   value={formData.city}
-                  onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, city: e.target.value, city_id: null })}
                   placeholder="Ex: São Paulo"
                 />
               </div>

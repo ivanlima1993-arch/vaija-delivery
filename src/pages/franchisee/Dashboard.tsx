@@ -729,8 +729,18 @@ const FranchiseeDashboard = () => {
                     ) : (
                       prospects.map((p) => (
                         <TableRow key={p.id}>
-                          <TableCell className="font-bold">{p.name}</TableCell>
-                          <TableCell>{p.contact_info}</TableCell>
+                          <TableCell className="font-bold">
+                            {p.name}
+                            {p.type === 'customer_suggestion' && (
+                              <Badge variant="secondary" className="ml-2">Sugestão do cliente</Badge>
+                            )}
+                            {p.notes && (
+                              <p className="mt-1 whitespace-pre-line text-xs font-normal text-muted-foreground">
+                                {p.notes}
+                              </p>
+                            )}
+                          </TableCell>
+                          <TableCell>{p.contact_info || "-"}</TableCell>
                           <TableCell>{p.city}</TableCell>
                           <TableCell>
                              <Badge 
@@ -746,14 +756,14 @@ const FranchiseeDashboard = () => {
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button 
+                            {p.contact_info?.trim() && <Button
                               variant="ghost" 
                               size="icon" 
                               className="text-green-500"
                               onClick={() => handleWhatsApp(p.contact_info, p.name)}
                             >
                               <MessageCircle className="w-4 h-4" />
-                            </Button>
+                            </Button>}
                           </TableCell>
                         </TableRow>
                       ))

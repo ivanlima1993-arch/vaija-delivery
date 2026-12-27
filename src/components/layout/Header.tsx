@@ -44,10 +44,9 @@ interface Profile {
 const publicMenuLinks = [
   { label: "Termos de Uso", path: "/termos-de-uso", icon: FileText },
   { label: "Política de Privacidade", path: "/politica-de-privacidade", icon: ShieldCheck },
-  { label: "Ajuda", path: "/ajuda", icon: Headset },
   { label: "Cashback e Perguntas", path: "/ajuda", icon: CircleHelp },
-  { label: "Seja Parceiro", path: "/parceiros", icon: Store },
-  { label: "Cartão Vai Já Fidelidade", path: "/ajuda", icon: Gift },
+  { label: "Seja Parceiro", path: "/seja-franqueado", icon: Store },
+  { label: "Cartão Vai Já Fidelidade", path: "/fidelidade", icon: Gift },
   { label: "Cupom de Desconto", path: "/cart", icon: Tag },
   { label: "Venda ou Aluguel de Imóveis", path: "/imoveis", icon: Building2 },
 ];
@@ -290,16 +289,14 @@ const Header = () => {
                         <span>{label}</span>
                       </Link>
                     ))}
-                    <a
-                      href={`https://wa.me/5579988320546?text=${encodeURIComponent("Olá! Gostaria de sugerir um estabelecimento para o Vai Já Delivery.")}`}
-                      target="_blank"
-                      rel="noreferrer"
+                    <Link
+                      to="/sugerir-estabelecimento"
                       onClick={() => setMobileMenuOpen(false)}
                       className="flex min-h-9 w-full items-center gap-2.5 rounded-lg border border-[#e7d8bd] bg-[#f4ead9] px-3 py-1.5 text-[13px] font-medium leading-tight text-[#59472f] transition-colors hover:bg-[#ecdfca] active:bg-[#e6d5b8]"
                     >
                       <Lightbulb className="h-4 w-4 shrink-0 text-[#96764f]" />
                       <span>Sugira um Estabelecimento</span>
-                    </a>
+                    </Link>
                   </div>
                 </nav>
 

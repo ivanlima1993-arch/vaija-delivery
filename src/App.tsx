@@ -26,6 +26,8 @@ import EstablishmentReviews from "./pages/establishment/Reviews";
 import EstablishmentPaymentMethods from "./pages/establishment/PaymentMethods";
 import EstablishmentCashback from "./pages/establishment/Cashback";
 import EstablishmentLoyaltyCard from "./pages/establishment/LoyaltyCard";
+import LoyaltyPrograms from "./pages/LoyaltyPrograms";
+import SuggestEstablishment from "./pages/SuggestEstablishment";
 import EstablishmentInvoices from "./pages/establishment/Invoices";
 import EstablishmentWithdrawals from "./pages/establishment/Withdrawals";
 import EstablishmentStatements from "./pages/establishment/Statements";
@@ -159,6 +161,8 @@ const App = () => {
                 <Route path="/estabelecimento/pagamentos" element={<EstablishmentPaymentMethods />} />
                 <Route path="/estabelecimento/cashback" element={<EstablishmentCashback />} />
                 <Route path="/estabelecimento/fidelidade" element={<EstablishmentLoyaltyCard />} />
+                <Route path="/fidelidade" element={<LoyaltyPrograms />} />
+                <Route path="/sugerir-estabelecimento" element={<SuggestEstablishment />} />
                 <Route path="/estabelecimento/faturas" element={<EstablishmentInvoices />} />
                 <Route path="/estabelecimento/saques" element={<EstablishmentWithdrawals />} />
                 <Route path="/estabelecimento/extratos" element={<EstablishmentStatements />} />
