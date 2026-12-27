@@ -303,21 +303,6 @@ const Header = () => {
                   </div>
                 </nav>
 
-                <form onSubmit={handleSearch} className="relative md:hidden">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar restaurantes, pratos..."
-                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-muted border-0 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  />
-                </form>
-
-                <div className="w-full md:hidden">
-                  <CitySelector />
-                </div>
-
                 <div className="md:hidden">
                   {user && profile ? (
                     <>
