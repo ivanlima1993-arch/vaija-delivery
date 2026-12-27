@@ -273,7 +273,36 @@ const Header = () => {
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain py-4 space-y-3">
+              <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain py-4 space-y-3 md:max-h-[calc(100dvh-5rem)]">
+                <nav aria-label="Mais opções" className="space-y-2">
+                  <p className="px-1 text-xs font-semibold uppercase tracking-wide text-[#6f5739]">
+                    Mais opções
+                  </p>
+                  <div className="flex flex-col gap-1.5">
+                    {publicMenuLinks.map(({ label, path, icon: Icon }) => (
+                      <Link
+                        key={label}
+                        to={path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex min-h-9 w-full items-center gap-2.5 rounded-lg border border-[#e7d8bd] bg-[#f4ead9] px-3 py-1.5 text-[13px] font-medium leading-tight text-[#59472f] transition-colors hover:bg-[#ecdfca] active:bg-[#e6d5b8]"
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-[#96764f]" />
+                        <span>{label}</span>
+                      </Link>
+                    ))}
+                    <a
+                      href={`https://wa.me/5579988320546?text=${encodeURIComponent("Olá! Gostaria de sugerir um estabelecimento para o Vai Já Delivery.")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-9 w-full items-center gap-2.5 rounded-lg border border-[#e7d8bd] bg-[#f4ead9] px-3 py-1.5 text-[13px] font-medium leading-tight text-[#59472f] transition-colors hover:bg-[#ecdfca] active:bg-[#e6d5b8]"
+                    >
+                      <Lightbulb className="h-4 w-4 shrink-0 text-[#96764f]" />
+                      <span>Sugira um Estabelecimento</span>
+                    </a>
+                  </div>
+                </nav>
+
                 <form onSubmit={handleSearch} className="relative md:hidden">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
@@ -288,35 +317,6 @@ const Header = () => {
                 <div className="w-full md:hidden">
                   <CitySelector />
                 </div>
-
-                <nav aria-label="Mais opções" className="space-y-2">
-                  <p className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Mais opções
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {publicMenuLinks.map(({ label, path, icon: Icon }) => (
-                      <Link
-                        key={label}
-                        to={path}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex min-h-11 items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
-                      >
-                        <Icon className="h-4 w-4 shrink-0 text-primary" />
-                        <span className="leading-tight">{label}</span>
-                      </Link>
-                    ))}
-                    <a
-                      href={`https://wa.me/5579988320546?text=${encodeURIComponent("Olá! Gostaria de sugerir um estabelecimento para o Vai Já Delivery.")}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex min-h-11 items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
-                    >
-                      <Lightbulb className="h-4 w-4 shrink-0 text-primary" />
-                      <span className="leading-tight">Sugira um Estabelecimento</span>
-                    </a>
-                  </div>
-                </nav>
 
                 <div className="md:hidden">
                   {user && profile ? (

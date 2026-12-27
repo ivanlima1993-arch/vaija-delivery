@@ -31,6 +31,7 @@ export default defineConfig(({ mode }) => {
       react(),
       mode === "development" && componentTagger(),
       VitePWA({
+        outDir: "docs",
         registerType: "autoUpdate",
         includeAssets: ["favicon.ico", "robots.txt", "sitemap.xml", "manifest.json"],
         manifest: false,
