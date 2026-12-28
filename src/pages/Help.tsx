@@ -1,225 +1,132 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, Search, MessageCircle, Mail, Phone, ExternalLink, ChevronDown, Headset, BookOpen, ShieldCheck, CreditCard, Instagram } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Card, CardContent } from "@/components/ui/card";
-import { toast } from "sonner";
 
 const faqs = [
   {
-    category: "Pedidos e Entrega",
-    icon: <BookOpen className="w-5 h-5" />,
-    questions: [
-      {
-        q: "Qual o prazo para o restaurante confirmar meu pedido?",
-        a: "O estabelecimento tem até 30 minutos para confirmar seu pedido. Caso esse prazo seja ultrapassado, o sistema cancela o pedido automaticamente por segurança e o valor é estornado (em casos de pagamento online)."
-      },
-      {
-        q: "Posso cancelar um pedido que acabei de fazer?",
-        a: "Sim. Se o estabelecimento ainda não confirmou o pedido, a opção de cancelamento ficará disponível para você no app após 10 minutos de espera."
-      },
-      {
-        q: "Como acompanho a entrega?",
-        a: "Na tela 'Acompanhar Pedido', você verá o status em tempo real. Quando o entregador estiver em rota, um mapa aparecerá para você seguir o trajeto até sua casa."
-      },
-      {
-        q: "O que fazer se meu pedido vier errado?",
-        a: "Você deve abrir o chat direto com o estabelecimento através do botão flutuante na tela do pedido ou entrar em contato pelos canais de suporte da loja."
-      }
-    ]
+    q: "O que é Cashback?",
+    a: "Cashback é um valor devolvido para sua Carteira Digital depois de compras realizadas em estabelecimentos participantes. Você pode usar esse saldo em pedidos futuros elegíveis."
   },
   {
-    category: "Imóveis",
-    icon: <ExternalLink className="w-5 h-5" />,
-    questions: [
-      {
-        q: "Como funciona a compra/aluguel de imóveis?",
-        a: "Você pode navegar pelos imóveis disponíveis, ver fotos e detalhes. Caso tenha interesse, clique em 'Falar com Corretor' para iniciar uma conversa direta via chat ou WhatsApp."
-      }
-    ]
+    q: "Como posso receber Cashback?",
+    a: "Faça compras em um estabelecimento que tenha o Cashback ativo e finalize o pedido conforme as regras da loja. O valor será calculado sobre o valor elegível da compra."
   },
   {
-    category: "Pagamentos e Carteira",
-    icon: <CreditCard className="w-5 h-5" />,
-    questions: [
-      {
-        q: "Quais as formas de pagamento?",
-        a: "Aceitamos PIX, Cartões de Crédito Online, Dinheiro e Cartão na Entrega. Algumas lojas podem oferecer cashback que vai direto para sua Carteira Digital no app."
-      },
-      {
-        q: "Como uso meu saldo da Carteira?",
-        a: "No momento do checkout, se você tiver saldo disponível, poderá selecioná-lo como forma de pagamento total ou parcial do seu pedido."
-      }
-    ]
+    q: "Quanto vou receber de Cashback?",
+    a: "O valor depende da porcentagem configurada pelo estabelecimento. Por exemplo, com 5% de Cashback em uma compra elegível de R$ 100,00, você receberá R$ 5,00."
   },
   {
-    category: "Segurança",
-    icon: <ShieldCheck className="w-5 h-5" />,
-    questions: [
-      {
-        q: "Meus dados estão seguros?",
-        a: "Sim, utilizamos criptografia de ponta a ponta e processadores de pagamento certificados (Asaas/Supabase). Seus dados seguem as normas da LGPD."
-      }
-    ]
+    q: "Como eu recebo o Cashback?",
+    a: "Após a confirmação dos requisitos do pedido pelo estabelecimento, o crédito é registrado na sua Carteira Digital e aparece no histórico de transações."
+  },
+  {
+    q: "Tenho algum custo para ter Cashback?",
+    a: "Não. Participar do programa não exige mensalidade ou taxa para o cliente. A promoção é definida pelo estabelecimento participante."
+  },
+  {
+    q: "Quando recebo meu Cashback?",
+    a: "O crédito é disponibilizado conforme a aprovação e o status do pedido. Pedidos cancelados ou não concluídos não recebem Cashback."
+  },
+  {
+    q: "O Cashback tem validade de uso?",
+    a: "Se houver um prazo de validade, ele será informado nas regras da promoção ou no histórico da transação da sua Carteira Digital."
+  },
+  {
+    q: "Posso sacar o valor de Cashback?",
+    a: "No momento, o saldo do Cashback é destinado ao uso dentro do Vaija e não pode ser sacado ou transferido para outra conta."
+  },
+  {
+    q: "Como posso usar o Cashback?",
+    a: "Acesse o checkout de um estabelecimento elegível, escolha a Carteira Digital como forma de pagamento e utilize o saldo disponível conforme o valor do pedido."
+  },
+  {
+    q: "Posso usar meu Cashback em qualquer estabelecimento?",
+    a: "Somente em estabelecimentos que aceitarem pagamento pela Carteira Digital e estiverem vinculados às regras da promoção."
+  },
+  {
+    q: "Compras no supermercado geram Cashback?",
+    a: "Isso depende do estabelecimento. A opção de Cashback precisa estar ativa na configuração da loja para a compra gerar crédito."
+  },
+  {
+    q: "Minha compra foi cancelada, não recebo Cashback?",
+    a: "Isso mesmo. Quando o pedido é cancelado ou não é concluído, o crédito de Cashback não é liberado."
+  },
+  {
+    q: "Posso pagar o valor inteiro em Cashback?",
+    a: "Sim, desde que o saldo disponível seja igual ou superior ao total elegível do pedido e a loja aceite pagamento pela Carteira Digital."
+  },
+  {
+    q: "Fiz uma compra usando Cashback, recebo mais Cashback?",
+    a: "O recebimento de novos créditos depende das regras do estabelecimento. Saldo já usado em um pedido pode não entrar no cálculo de uma nova promoção."
+  },
+  {
+    q: "Posso pagar uma parte no Pix ou cartão e outra parte com Cashback?",
+    a: "A combinação de meios de pagamento depende da disponibilidade no checkout. Se houver essa opção, ela aparecerá na tela de pagamento antes da confirmação."
+  },
+  {
+    q: "Tenho apenas R$ 2,00 de saldo de Cashback. Posso usar para comprar?",
+    a: "Você pode usar os R$ 2,00 quando o checkout permitir o pagamento pela Carteira Digital e houver saldo suficiente ou uma combinação de pagamento disponível."
+  },
+  {
+    q: "Tenho R$ 3,00 de Cashback e minha compra deu mais. Posso comprar?",
+    a: "Pode usar os R$ 3,00 no pedido se o estabelecimento aceitar pagamento parcial ou misto. Caso contrário, o saldo da Carteira precisa cobrir o total elegível."
   }
 ];
 
 const Help = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setTimeout(() => {
-      toast.success("Sua mensagem foi enviada! Nossa equipe entrará em contato em breve.");
-      setSubmitting(false);
-      (e.target as HTMLFormElement).reset();
-    }, 1500);
-  };
+  const [openItem, setOpenItem] = useState("");
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-lg border-b border-border">
-        <div className="container flex items-center gap-4 h-16">
-          <Link to="/">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="w-5 h-5" />
+    <div className="min-h-screen bg-white pb-20">
+      <header className="sticky top-0 z-50 h-16 bg-[#dc3a3a] text-white">
+        <div className="mx-auto flex h-full max-w-3xl items-center gap-3 px-4">
+          <Link to="/" aria-label="Voltar">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-12 w-12 rounded-full bg-white/10 text-white hover:bg-white/20 hover:text-white"
+            >
+              <ArrowLeft className="h-7 w-7" />
             </Button>
           </Link>
-          <h1 className="font-display font-bold text-lg">Central de Ajuda</h1>
+          <h1 className="text-xl font-bold">Perguntas Frequentes</h1>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="bg-primary/5 py-12 px-4 text-center">
-        <div className="container max-w-2xl">
-          <motion.h2 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-3xl font-black mb-4 font-display"
-          >
-            Como podemos ajudar?
-          </motion.h2>
-          <div className="relative max-w-lg mx-auto">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5" />
-            <Input 
-              placeholder="Pesquisar dúvidas frequentes..." 
-              className="pl-12 h-14 rounded-2xl shadow-lg border-none"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </div>
-      </section>
-
-      <div className="container py-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Contact Cards */}
-        <div className="lg:col-span-1 space-y-4">
-          <h3 className="font-bold text-lg mb-4 text-white">Canais de Atendimento</h3>
-          
-          <Card 
-            className="border-none shadow-soft bg-green-500/5 hover:bg-green-500/10 transition-colors cursor-pointer"
-            onClick={() => window.open("https://wa.me/5579988320546", "_blank")}
-          >
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-green-500 flex items-center justify-center text-white">
-                <MessageCircle className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="font-bold text-gray-900">WhatsApp</p>
-                <p className="text-xs text-gray-500">(79) 98832-0546</p>
-              </div>
-              <ExternalLink className="w-4 h-4 ml-auto text-gray-400" />
-            </CardContent>
-          </Card>
-
-          <Card 
-            className="border-none shadow-soft bg-pink-500/5 hover:bg-pink-500/10 transition-colors cursor-pointer"
-            onClick={() => window.open("https://instagram.com/vaijadelivery", "_blank")}
-          >
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 flex items-center justify-center text-white">
-                <Instagram className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="font-bold text-gray-900">Instagram</p>
-                <p className="text-xs text-gray-500">Siga @vaijadelivery</p>
-              </div>
-              <ExternalLink className="w-4 h-4 ml-auto text-gray-400" />
-            </CardContent>
-          </Card>
-
-          <Card 
-            className="border-none shadow-soft bg-orange-500/5 hover:bg-orange-500/10 transition-colors cursor-pointer"
-            onClick={() => window.location.href = "mailto:vaijadeliveryoficial@gmail.com"}
-          >
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-orange-500 flex items-center justify-center text-white">
-                <Mail className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="font-bold text-gray-900">E-mail</p>
-                <p className="text-xs text-gray-500">vaijadeliveryoficial@gmail.com</p>
-              </div>
-              <ExternalLink className="w-4 h-4 ml-auto text-gray-400" />
-            </CardContent>
-          </Card>
-
-          <div className="pt-6">
-            <h4 className="font-bold mb-4">Ainda precisa de ajuda?</h4>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <Input placeholder="Seu nome" required />
-              <Input placeholder="E-mail" type="email" required />
-              <textarea 
-                placeholder="Descreva seu problema..." 
-                className="w-full min-h-[120px] rounded-2xl border border-input bg-background p-4 text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                required
-              />
-              <Button type="submit" className="w-full h-12" disabled={submitting}>
-                {submitting ? "Enviando..." : "Enviar Mensagem"}
-              </Button>
-            </form>
-          </div>
-        </div>
-
-        {/* FAQs */}
-        <div className="lg:col-span-2">
-          <h3 className="font-bold text-lg mb-6 text-white">Perguntas Frequentes</h3>
-          <div className="space-y-8">
-            {faqs.map((cat, idx) => (
-              <div key={idx}>
-                <div className="flex items-center gap-2 mb-4 text-primary">
-                  {cat.icon}
-                  <h4 className="font-black uppercase tracking-widest text-xs text-white">
-                    {cat.category}
-                  </h4>
-                </div>
-                <Accordion type="single" collapsible className="w-full space-y-2">
-                  {cat.questions.map((q, qIdx) => (
-                    <AccordionItem 
-                      key={qIdx} 
-                      value={`item-${idx}-${qIdx}`}
-                      className="border rounded-2xl px-4 bg-card"
-                    >
-                      <AccordionTrigger className="hover:no-underline font-bold text-left text-gray-900">
-                        {q.q}
-                      </AccordionTrigger>
-                      <AccordionContent className="text-gray-600 leading-relaxed font-medium">
-                        {q.a}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      <main className="mx-auto max-w-3xl">
+        <Accordion
+          type="single"
+          collapsible
+          value={openItem}
+          onValueChange={setOpenItem}
+          className="w-full"
+        >
+          {faqs.map((faq, index) => (
+            <AccordionItem
+              key={faq.q}
+              value={`item-${index}`}
+              className="border-b border-gray-200 px-4 data-[state=open]:bg-gray-50"
+            >
+              <AccordionTrigger
+                className="min-h-[82px] gap-4 py-5 text-left text-base font-bold text-gray-900 hover:no-underline [&>svg]:hidden"
+              >
+                <span className="flex-1">{faq.q}</span>
+                <Plus
+                  className={`h-7 w-7 shrink-0 text-red-500 transition-transform ${
+                    openItem === `item-${index}` ? "rotate-45" : ""
+                  }`}
+                  strokeWidth={3}
+                />
+              </AccordionTrigger>
+              <AccordionContent className="pb-6 pr-10 text-[15px] leading-relaxed text-gray-600">
+                {faq.a}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </main>
     </div>
   );
 };

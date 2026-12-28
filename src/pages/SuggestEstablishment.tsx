@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Lightbulb, Loader2, MapPin, Store } from "lucide-react";
+import { CheckCircle2, Lightbulb, Loader2, Store } from "lucide-react";
 import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -195,14 +195,6 @@ const SuggestEstablishment = () => {
                     maxLength={300}
                     rows={3}
                   />
-                </div>
-
-                <div className="flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <p>
-                    Ao enviar, sua sugestão aparecerá no CRM do admin e na área de leads do franqueado
-                    responsável pela cidade. O cadastro do estabelecimento depende de análise da equipe.
-                  </p>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={submitting || citiesLoading || cities.length === 0}>

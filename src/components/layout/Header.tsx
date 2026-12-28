@@ -47,7 +47,7 @@ const publicMenuLinks = [
   { label: "Cashback e Perguntas", path: "/ajuda", icon: CircleHelp },
   { label: "Seja Parceiro", path: "/seja-franqueado", icon: Store },
   { label: "Cartão Vai Já Fidelidade", path: "/fidelidade", icon: Gift },
-  { label: "Cupom de Desconto", path: "/cart", icon: Tag },
+  { label: "Cupom de Desconto", path: "/cupons", icon: Tag },
   { label: "Venda ou Aluguel de Imóveis", path: "/imoveis", icon: Building2 },
 ];
 

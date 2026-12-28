@@ -82,6 +82,7 @@ import RealtorAuth from "./pages/auth/RealtorAuth";
 import FranchiseeAuth from "./pages/auth/FranchiseeAuth";
 import PropertyDetails from "./pages/PropertyDetails";
 import Help from "./pages/Help";
+import Coupons from "./pages/Coupons";
 import FranchiseeLanding from "./pages/FranchiseeLanding";
 import FranchiseeDashboard from "./pages/franchisee/Dashboard";
 import CreateFranchiseeEstablishment from "./pages/franchisee/establishments/Create";
@@ -199,6 +200,7 @@ const App = () => {
                 <Route path="/corretor/imoveis" element={<RealEstateProperties />} />
                 <Route path="/instalar" element={<Install />} />
                 <Route path="/ajuda" element={<Help />} />
+                <Route path="/cupons" element={<Coupons />} />
                 <Route path="/termos-de-uso" element={<TermsOfUse />} />
                 <Route path="/termos-estabelecimento" element={<EstablishmentTerms />} />
                 <Route path="/politica-de-privacidade" element={<PrivacyPolicy />} />
